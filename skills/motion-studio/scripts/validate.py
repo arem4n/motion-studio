@@ -23,7 +23,7 @@ Checks (exit code 1 if any FAIL):
   rhythm          shot lengths between boundaries: warn if the longest is < 3x the shortest (cutting on a metronome)
   fast-move       fastest element travel per frame at the render fps; warn above 80 px/frame (strobes into copies:
                   render with --shutter)
-  read-time       texts of >= 5 words stay on screen >= chars/15 + 1.5 s (warn; fine when the narration says the same words)
+  read-time       texts of >= 5 words stay on screen >= chars/15 + 1.5 s (warn; skipped when window.WORDS (transcribe.py --js) shows the voice says those words while the text is up)
   framing         elements marked with MG.inFrame(el[, 'whole']) leave the frame (fail)
   three-framing   a 3D mesh cut by the frame edge in a settled frame: part in, part out (fail). Projects the real vertices;
                   fully off-screen meshes are fine (entrances), floor/ao helpers are skipped, opt out with mesh.userData.crop = true
@@ -108,7 +108,7 @@ PROBE = """(() => {
     const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return;
     if (r.right < r0.left || r.left > r0.right || r.bottom < r0.top || r.top > r0.bottom) { if (!el.dataset.inFrame) return; }
     if (r.width * r.height > 0.8 * r0.width * r0.height && !el.dataset.inFrame) return;      // full-frame backdrops are not beats
-    const tx = (el.textContent || '').trim(); out.push([+el.dataset.mgid, r.left, r.top, r.width, r.height, el.dataset.inFrame || '', tx.slice(0, 20), el.classList.contains('mg-text') ? tx.length : 0, tx.split(/\\s+/).length]);
+    const tx = (el.textContent || '').trim(); out.push([+el.dataset.mgid, r.left, r.top, r.width, r.height, el.dataset.inFrame || '', tx.slice(0, 20), el.classList.contains('mg-text') ? tx.length : 0, tx.split(/\\s+/).length, tx.slice(0, 400)]);
   });
   window.__mgid = k;
   return { stage: [r0.left, r0.top, r0.width, r0.height], items: out };
@@ -199,7 +199,17 @@ def continuity_checks(page, D, fps, add):
         for key, it in cur.items():
             if it[7] and it[8] >= 5:
                 vis.setdefault(key, []).append(t)
-    short = []
+    short, spoken = [], 0
+    WORDS = page.evaluate("window.WORDS || null")          # from transcribe.py --js: lets read-time know what the voice already says
+    nrm = lambda w: re.sub(r"[^a-z0-9]", "", __import__("unicodedata").normalize("NFD", w).encode("ascii", "ignore").decode().lower())
+    def voiced(text, a, b):
+        if not WORDS:
+            return False
+        ws = [nrm(w) for w in text.split() if len(nrm(w)) > 2]
+        if not ws:
+            return False
+        heard = {nrm(x["w"]) for x in WORDS if a - 0.5 <= x["t0"] <= b + 1.0}
+        return sum(w in heard for w in ws) / len(ws) >= 0.6
     for key, ts in vis.items():
         it = next(c[key] for _, c in samples if key in c)
         runs, s0, prev = [], ts[0], ts[0]
@@ -211,10 +221,14 @@ def continuity_checks(page, D, fps, add):
         need = it[7] / 15 + 1.5
         for r0, r1 in runs:
             if r1 < D - 0.3 and (r1 - r0 + step) < need:
+                if voiced(it[9], r0, r1 + step):
+                    spoken += 1                  # the narration says (most of) these words while the text is up: nothing is lost
+                    continue
                 short.append((round(r0, 1), it[6], round(r1 - r0 + step, 1), round(need, 1)))
     add("read-time", "warn" if short else "pass",
         "on screen shorter than it takes to read (t, text, shown s, needed s): " + str(short[:4]) +
-        " — fine if the voice says the same words" if short else "every sentence stays long enough to be read (chars/15 + 1.5 s)")
+        (" — fine if the voice says the same words" if not WORDS else " — the voice does not say these words") if short else
+        "every sentence stays long enough to be read (chars/15 + 1.5 s)" + (f"; {spoken} short one(s) are covered by the voice (window.WORDS)" if spoken else ""))
     marked = page.evaluate("document.querySelectorAll('[data-in-frame]').length")
     if marked:
         o = sorted(set(off))

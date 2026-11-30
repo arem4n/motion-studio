@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Transcribe un audio EN LOCAL (faster-whisper) a subtítulos por palabra en el formato `Caption` de Remotion.
 
-    $PY -I transcribe.py --audio voz.mp3 --out captions.json [--lang es] [--model small]
+    $PY -I transcribe.py --audio voz.mp3 --out captions.json [--lang es] [--model small] [--js words.js]
 
 Necesita faster-whisper, que es opcional: `python3 setup.py --with-whisper` lo instala en el venv del skill (una vez).
 Nada sale de la máquina si el modelo ya está en ~/.cache/huggingface (small y base lo están); si no, faster-whisper lo baja una vez
@@ -64,6 +64,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--lang", default="es")
     ap.add_argument("--model", default="small", help="tiny|base|small|medium (small: buen equilibrio en CPU)")
+    ap.add_argument("--js", help="además escribe un words.js (window.WORDS, en segundos) para que la escena use MG.at('palabra')")
     ap.add_argument("--no-snap", action="store_true", help="no ajustar las palabras a los silencios reales")
     ap.add_argument("--prompt", help="texto inicial con nombres propios o jerga para sesgar el reconocimiento")
     a = ap.parse_args()
@@ -84,6 +85,10 @@ def main():
         n = snap(caps, silences(a.audio))
         print(f"ajustadas a silencios reales: {n} de {len(caps)} palabras")
     json.dump(caps, open(a.out, "w"), ensure_ascii=False, indent=1)
+    if a.js:
+        ws = [{"w": c["text"].strip(), "t0": round(c["startMs"] / 1000, 2), "t1": round(c["endMs"] / 1000, 2)} for c in caps]
+        open(a.js, "w").write("window.WORDS = " + json.dumps(ws, ensure_ascii=False) + ";\n")
+        print(f"words.js ({len(ws)} palabras) -> {a.js}: cárgalo en scene.html antes de timeline.js y usa MG.at('palabra'[, n])")
     low = sorted(caps, key=lambda c: c["confidence"])[:5]
     print(f"{len(caps)} palabras, {caps[-1]['endMs'] / 1000:.1f} s de {info.duration:.1f} s ({a.model}, idioma {info.language}) -> {a.out}")
     print("menor confianza (revisa):", ", ".join(f"{c['text'].strip()}={c['confidence']}" for c in low))

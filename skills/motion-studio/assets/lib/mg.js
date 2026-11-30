@@ -18,6 +18,7 @@
  *   MG.morph / carry / rectOf                  continuity: a container or element survives the boundary and becomes the next beat
  *   MG.spring({bounce,wobbles})                measured spring ease;  MG.operator(tl,S,{amp,holds,hits})  operated camera
  *   MG.inFrame(el)                             must never leave the frame (validate.py checks)
+ *   MG.at('palabra'[, n])                       start (s) of the n-th spoken word, from window.WORDS (transcribe.py --js); throws if the word is not there
  *   MG.allow(el, 'safe-area,text-overlap,contrast,text-size')  this element (and children) is intentionally exempt from those checks
  *   MG.boil / paper / stepped(12)              hand-painted look: boiling linework, paper, animation on twos
  *   MG.three(scene,{...})              Three.js canvas redrawn from timeline state after every seek (needs vendor/three.min.js)
@@ -634,6 +635,14 @@
 
   /** Mark an element that must never leave the frame (validate.py fails any sampled frame where it does). mode 'whole' = no part may be cut. */
   api.inFrame = function (node, mode) { node.dataset.inFrame = mode || 'center'; return node; };
+  // timing from the voice: MG.at('Acuicultura') -> seconds. Accent/case/punctuation-insensitive; throws instead of guessing.
+  function norm(w) { return String(w).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  api.at = function (word, n) {
+    var W = window.WORDS; if (!W) throw new Error('MG.at: window.WORDS missing (transcribe.py --js words.js, and load it before timeline.js)');
+    var k = norm(word), seen = 0;
+    for (var i = 0; i < W.length; i++) if (norm(W[i].w) === k && ++seen === (n || 1)) return W[i].t0;
+    throw new Error('MG.at: word "' + word + '" #' + (n || 1) + ' not in the voice (' + seen + ' found)');
+  };
   // intentional exceptions for validate.py: a bar glued to the edge, or states stacked in one box that are never on screen together
   api.allow = function (node, checks) { parent(node).dataset.mgAllow = checks; return node; };
 
