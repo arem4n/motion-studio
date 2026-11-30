@@ -22,7 +22,7 @@ $PY -I skills/motion-studio/scripts/render.py --scene proy/scene.html --out vide
 `render.py` elige solo cuántos navegadores usar según la RAM libre (≈0,9 GB por navegador a 1080p, ≈2 GB a 4K, dejando 1,5 GB libres).
 Requisitos: Python 3, Node/npm, ffmpeg. Lo demás (numpy, scipy, Pillow, playwright + Chromium) lo instala `setup.py`.
 
-Validaciones (`validate.py`, 14 comprobaciones): lint de determinismo, acceso aleatorio, gancho, final quieto, tramo estático, zona segura, tamaño, contraste, textos montados, huecos sin texto, señales de sonido, continuidad, movimiento rápido y tiempo de lectura; más `entity_qa.py` (cada elemento, fotograma a fotograma).
+Validaciones (`validate.py`, 15 comprobaciones): lint de determinismo, acceso aleatorio, gancho, final quieto, tramo estático, zona segura, tamaño, contraste, textos montados, huecos sin texto, señales de sonido, continuidad, movimiento rápido y tiempo de lectura; más `entity_qa.py` (cada elemento, fotograma a fotograma).
 
 Tras cambiar el kit, una plantilla o el validador: `$PY -I skills/motion-studio/scripts/smoke_test.py` (`--matrix` para personalidades y formatos) y luego `python3 build.py`.
 
@@ -34,6 +34,6 @@ Tras cambiar el kit, una plantilla o el validador: `$PY -I skills/motion-studio/
 - No exporta a HyperFrames (ver `skills/motion-studio/references/engine.md`).
 - Remotion es opcional (clips, voz con subtítulos, varias escenas): `references/router.md`, `remotion.md`, `subtitulos.md`. Su licencia depende del tamaño de la empresa.
 - Historial de versiones en GitHub: <https://github.com/arem4n/motion-studio> (público). El instalador `motion-studio.skill` se descarga del release: <https://github.com/arem4n/motion-studio/releases>. `dist/` no se versiona; se regenera con `python3 build.py`.
-- Sin licencia declarada todavía: público no significa usable.
+- Licencia MIT para el código del kit (ver `LICENSE`). Las piezas producidas con él no están cubiertas por esa licencia: cada una tiene su régimen, y los logotipos de terceros son de sus dueños.
 
 Ver `NOTICE.md` para créditos y licencias de terceros.

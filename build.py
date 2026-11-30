@@ -22,10 +22,13 @@ def build(name):
     out = ROOT / "dist" / f"{name}.skill"
     out.parent.mkdir(exist_ok=True)
     files = sorted(p for p in src.rglob("*") if p.is_file() and not SKIP & set(p.parts) and p.suffix != ".pyc")
+    legal = [ROOT / f for f in ("LICENSE", "NOTICE.md") if (ROOT / f).is_file()]
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for p in files:
             z.write(p, f"{name}/{p.relative_to(src).as_posix()}")
-    print(f"{out.relative_to(ROOT)}: {len(files)} archivos, {out.stat().st_size // 1024} KB")
+        for p in legal:
+            z.write(p, f"{name}/{p.name}")
+    print(f"{out.relative_to(ROOT)}: {len(files) + len(legal)} archivos, {out.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":
