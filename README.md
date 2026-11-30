@@ -28,6 +28,8 @@ Tras cambiar el kit, una plantilla o el validador: `$PY -I skills/motion-studio/
 
 `docs/` guarda mediciones y material que **no** se empaqueta en el `.skill` (datos de esta máquina y de piezas concretas).
 
+`PIEZAS.md` es la evidencia: qué se publicó, con qué proyecto y qué dijo el validador sobre cada pieza. `docs/validacion-piezas-2026-11-30.md` es la primera corrida de `validate.py` contra material publicado (0 FAIL en las 5 piezas de la serie; 2 FAIL de geometría en dos bloques de cine-espejo).
+
 ## Estado y límites
 - El sonido es sintético y no ha sido auditado por una persona.
 - No hay evaluación comparativa formal ni descripción optimizada para activación automática.
