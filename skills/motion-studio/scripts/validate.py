@@ -14,6 +14,7 @@ Checks (exit code 1 if any FAIL):
   text-size       smallest visible text >= 2.8% of the short side (warn): below that it is unreadable on a phone
   contrast        text vs its surrounding background >= 3:1 for large text, 4.5:1 otherwise (fail below 2)
   text-overlap    two visible texts whose boxes overlap by >15% of the smaller one in a settled frame (fail): labels piled on each other
+  text-wrap       a short label (<= 4 words, no explicit line break) that breaks into 2+ lines or overflows its box (warn)
   text-gap        a stretch >1.0 s with no visible text between the first text and the final hold (warn; fine if intentional)
   audio-cues      cues registered with MG.cue (warn if none: the film will be silent)
   continuity      at each section boundary (where most of what was on screen disappears, plus every MG.transition), does something
@@ -27,6 +28,7 @@ Checks (exit code 1 if any FAIL):
   three-framing   a 3D mesh cut by the frame edge in a settled frame: part in, part out (fail). Projects the real vertices;
                   fully off-screen meshes are fine (entrances), floor/ao helpers are skipped, opt out with mesh.userData.crop = true
   three-size      at its largest across settled frames, the 3D occupies < 30 % of the frame on its larger side (warn): hero too small
+Opt-outs: MG.allow(el, 'safe-area,text-overlap,contrast,text-size') exempts that element and its children; the check's detail says so.
 Settled frames = frames that barely differ from the previous 0.1 s sample, so entrances in flight are not judged.
 """
 import argparse
@@ -58,6 +60,7 @@ LINT = [
 MEASURE = """(() => {
   const st = document.querySelector('.mg-stage'); if (!st) return [];
   const r0 = st.getBoundingClientRect(); const out = [];
+  const rects = el => { const g = document.createRange(); g.selectNodeContents(el); return [...g.getClientRects()].filter(q => q.width > 1); };
   const eff = el => { let o = 1; for (let n = el; n && n !== document.body; n = n.parentElement) { const cs = getComputedStyle(n); o *= parseFloat(cs.opacity); if (cs.visibility === 'hidden') return 0; } return o; };
   document.querySelectorAll('.mg-text, .mg-box, .mg-shape, .mg-img, .mg-world svg').forEach(el => {
     if (el.closest('.mg-overlay')) return;
@@ -83,7 +86,11 @@ MEASURE = """(() => {
     if (tp && !tp.closest('.mg-overlay') && !el.contains(tp) && !tp.contains(el) && !stacked) return;
     const cs = getComputedStyle(el);
     out.push({ kind: el.classList.contains('mg-text') ? 'text' : 'shape', x0: rect.left, y0: rect.top, x1: rect.right, y1: rect.bottom,
-      font: parseFloat(cs.fontSize), color: cs.color, text: (el.textContent || '').trim().slice(0, 24) });
+      font: parseFloat(cs.fontSize), color: cs.color, text: (el.textContent || '').trim().slice(0, 24),
+      allow: ((el.closest('[data-mg-allow]') || {}).dataset || {}).mgAllow || '',
+      lines: el.classList.contains('mg-text') ? new Set([...rects(el)].map(q => Math.round(q.top / (parseFloat(cs.fontSize) * 0.6)))).size : 0,
+      words: (el.textContent || '').trim().split(/\\s+/).length, nl: /\\n/.test(el.textContent || '') || !!el.querySelector('br'),
+      over: el.classList.contains('mg-text') && el.scrollWidth > el.clientWidth + 2 });
   });
   return { stage: [r0.left, r0.top, r0.width, r0.height], items: out };
 })()"""
@@ -329,6 +336,8 @@ def main():
         base = strict if len(strict) >= 3 else settled   # strict: nothing in flight (an iris/push can hide a scene under another)
         pick = sorted(set(base[:: max(1, len(base) // 12)] + [D]))
         out_of_safe, small, low, piled = [], [], [], []
+        wraps = []
+        exempt = set()                                   # checks that some element opted out of with MG.allow (always reported, never silent)
         cut3d, size3d, has3d = [], None, False
         min_font = 1e9
         for t in pick:
@@ -354,7 +363,7 @@ def main():
                         ux0, uy0 = min(ux0, max(0, b["x0"])), min(uy0, max(0, b["y0"])); ux1, uy1 = max(ux1, min(design_w, b["x1"])), max(uy1, min(design_h, b["y1"]))
                 frac = max((ux1 - ux0) / design_w, (uy1 - uy0) / design_h) if ux1 > ux0 else 0.0
                 size3d = max(size3d or 0.0, frac)          # el mayor tamaño entre los cuadros quietos (una pieza puede terminar vacía a propósito)
-            tx = [it for it in m["items"] if it["kind"] == "text"]
+            tx = [it for it in m["items"] if it["kind"] == "text" and "text-overlap" not in it["allow"]]
             for i, p_ in enumerate(tx):
                 for q_ in tx[i + 1:]:
                     iw = min(p_["x1"], q_["x1"]) - max(p_["x0"], q_["x0"]); ih = min(p_["y1"], q_["y1"]) - max(p_["y0"], q_["y0"])
@@ -364,12 +373,17 @@ def main():
                             piled.append((round(t, 1), p_["text"], q_["text"]))
             for it in m["items"]:
                 dx0, dy0, dx1, dy1 = (it["x0"] - sx) * k, (it["y0"] - sy) * k, (it["x1"] - sx) * k, (it["y1"] - sy) * k
-                if dx0 < sl * design_w - 1 or dx1 > (1 - sr) * design_w + 1 or dy0 < st_ * design_h - 1 or dy1 > (1 - sb) * design_h + 1:
+                exempt.update(a.strip() for a in it["allow"].split(",") if a.strip())
+                if "safe-area" in it["allow"]:
+                    pass
+                elif dx0 < sl * design_w - 1 or dx1 > (1 - sr) * design_w + 1 or dy0 < st_ * design_h - 1 or dy1 > (1 - sb) * design_h + 1:
                     if it["kind"] == "text" or (dx1 - dx0) < design_w * 0.9:
                         out_of_safe.append((round(t, 1), it["text"] or it["kind"]))
+                if it["kind"] == "text" and "text-wrap" not in it["allow"] and not it["nl"] and ((it["lines"] > 1 and it["words"] <= 4) or it["over"]):
+                    wraps.append(dict(it, t=t))
                 if it["kind"] == "text":
                     fs = it["font"]; min_font = min(min_font, fs)
-                    if fs < 0.028 * min(design_w, design_h):
+                    if fs < 0.028 * min(design_w, design_h) and "text-size" not in it["allow"]:
                         small.append((round(t, 1), it["text"], round(fs)))
                     # contrast: median colour of a ring just outside the text box vs the text colour
                     pad = 3                                    # tight ring: text on small chips/badges must not sample past the chip edge
@@ -383,7 +397,7 @@ def main():
                     bg = np.median(np.array(pts), axis=0)
                     cr = ratio(parse_color(it["color"]), bg)
                     large = fs >= 0.04 * min(design_w, design_h)
-                    if cr < (3.0 if large else 4.5):
+                    if cr < (3.0 if large else 4.5) and "contrast" not in it["allow"]:
                         low.append((round(t, 1), it["text"], round(cr, 1)))
         if has3d:
             c3 = sorted(set(cut3d))
@@ -398,17 +412,21 @@ def main():
             # (a mesh that throws while building, or a canvas that never gets a mesh, used to look like a clean run)
             add("three-framing", "warn",
                 "three.js is loaded but no 3D mesh was exposed in the settled frames: three-framing/three-size did NOT run (check the console for a MG.three error)")
+        wr = sorted(set((round(it["t"], 1), it["text"], it["lines"]) for it in wraps))
+        add("text-wrap", "warn" if wr else "pass",
+            f"short text broke into several lines or overflows its box (time, text, lines): {wr[:4]} — widen the box, shrink the font, or white-space:nowrap" if wr
+            else "no short label wraps or overflows")
         pl = sorted(set(piled))
         add("text-overlap", "fail" if pl else "pass",
-            f"texts on top of each other: {pl[:4]}" if pl else f"no overlapping texts in {len(pick)} settled frames")
+            f"texts on top of each other: {pl[:4]}" if pl else f"no overlapping texts in {len(pick)} settled frames" + (" [MG.allow exempts some elements]" if "text-overlap" in exempt else ""))
         oos = sorted(set(out_of_safe))
         add("safe-area", "fail" if oos else "pass",
-            f"outside margins ({sl:.2f},{st_:.2f},{sr:.2f},{sb:.2f}): {oos[:5]}" if oos else f"inside margins ({sl:.2f},{st_:.2f},{sr:.2f},{sb:.2f}) in {len(pick)} settled frames")
+            f"outside margins ({sl:.2f},{st_:.2f},{sr:.2f},{sb:.2f}): {oos[:5]}" if oos else f"inside margins ({sl:.2f},{st_:.2f},{sr:.2f},{sb:.2f}) in {len(pick)} settled frames" + (" [MG.allow exempts some elements]" if "safe-area" in exempt else ""))
         add("text-size", "warn" if small else "pass",
             f"too small for a phone: {sorted(set(small))[:4]}" if small else f"smallest text {min_font:.0f}px of {min(design_w, design_h)} short side" if min_font < 1e8 else "no text found")
         worst_cr = min([c for _, _, c in low], default=None)
         add("contrast", "fail" if worst_cr is not None and worst_cr < 2 else ("warn" if low else "pass"),
-            f"low contrast: {sorted(set(low))[:4]}" if low else "text/background contrast is sufficient in the sampled frames")
+            f"low contrast: {sorted(set(low))[:4]}" if low else "text/background contrast is sufficient in the sampled frames" + (" [MG.allow exempts some elements]" if "contrast" in exempt else ""))
         has, run, worst_gap, gap_at, seen = [], 0.0, 0.0, 0.0, False
         for i in range(int((D - 0.5) / 0.25) + 1):
             t = i * 0.25; seek(page, t)

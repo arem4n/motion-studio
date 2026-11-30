@@ -18,6 +18,7 @@
  *   MG.morph / carry / rectOf                  continuity: a container or element survives the boundary and becomes the next beat
  *   MG.spring({bounce,wobbles})                measured spring ease;  MG.operator(tl,S,{amp,holds,hits})  operated camera
  *   MG.inFrame(el)                             must never leave the frame (validate.py checks)
+ *   MG.allow(el, 'safe-area,text-overlap,contrast,text-size')  this element (and children) is intentionally exempt from those checks
  *   MG.boil / paper / stepped(12)              hand-painted look: boiling linework, paper, animation on twos
  *   MG.three(scene,{...})              Three.js canvas redrawn from timeline state after every seek (needs vendor/three.min.js)
  *   MG.rng(seed)                       seeded PRNG for any variation
@@ -633,6 +634,8 @@
 
   /** Mark an element that must never leave the frame (validate.py fails any sampled frame where it does). mode 'whole' = no part may be cut. */
   api.inFrame = function (node, mode) { node.dataset.inFrame = mode || 'center'; return node; };
+  // intentional exceptions for validate.py: a bar glued to the edge, or states stacked in one box that are never on screen together
+  api.allow = function (node, checks) { parent(node).dataset.mgAllow = checks; return node; };
 
   /* ───────────────────────── hand-painted look ───────────────────────── */
   /**

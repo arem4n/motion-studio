@@ -14,6 +14,7 @@
 | Ambiente | `MG.camera`, `MG.operator(tl,S,{amp,holds,hits})` (mano de camarógrafo encima de la cámara: flotación lenta, quieta en `holds`, sacudón en `hits`; llamar una vez, después de las llaves de cámara), `MG.grain`, `MG.vignette`, `MG.bgDrift` |
 | Look dibujado a mano | `MG.boil(el,{amp,fps:12,seed})` (la línea tiembla y se redibuja 12 veces por segundo; una semilla por elemento), `MG.paper(S,{color,opacity})` (textura de papel; se rasteriza una vez, no frena la captura), `MG.stepped(12)` (toda la pieza "a dos cuadros", antes de `expose`) |
 | Encuadre | `MG.inFrame(el,'whole')`: marca algo que nunca puede salir del cuadro (el check `framing` falla si sale) |
+| Excepciones del validador | `MG.allow(el,'safe-area,text-overlap,contrast,text-size,text-wrap')`: este elemento y sus hijos quedan fuera de esos checks (barra pegada al borde, estados apilados). El detalle del check lo dice, nunca es silencioso |
 | 3D | `MG.three(sc,{…})` → `t3.studio()`, `t3.env()`, `t3.mat(k)`, `t3.ground()`, `t3.ao()`, `t3.softShadow()`, `t3.bloom()`, `t3.rig()`, `t3.ortho()`, `t3.textTexture()`, `t3.look`, `t3.pre(fn)`; se anima con tweens sobre `mesh.position/rotation/scale`, `t3.camera.position`, o con `t3.rig()`; azar solo `MG.rng(semilla)` |
 | Sonido | `MG.cue('hit|thud|whoosh|pop|tick|step|riser|sub|shimmer', t, {gain,dur})` — el pico del sonido cae exacto en `t`. `hit` golpe grave, `thud` golpe corto, `tick` clic, `step` pisada, `pop` gota/aparición, `shimmer` campana de remate |
 
