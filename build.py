@@ -31,7 +31,16 @@ def build(name):
     print(f"{out.relative_to(ROOT)}: {len(files) + len(legal)} archivos, {out.stat().st_size // 1024} KB")
 
 
+def extras():
+    """Modo sin CLI (aditivo): visor de un solo HTML y prompt para chats. No toca los .skill."""
+    import subprocess
+    for s in ("build_visor.py", "build_chat.py"):
+        subprocess.run([sys.executable, str(ROOT / "skills" / "motion-studio" / "scripts" / s)], check=True)
+
+
 if __name__ == "__main__":
     names = sys.argv[1:] or sorted(p.name for p in (ROOT / "skills").iterdir() if p.is_dir())
     for n in names:
         build(n)
+    if not sys.argv[1:] or "motion-studio" in names:
+        extras()

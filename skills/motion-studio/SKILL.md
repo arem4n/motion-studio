@@ -93,3 +93,7 @@ Tabla completa de llamadas —escenas, transiciones, curvas, ambiente, look a ma
 - Después de tocar el kit (`assets/lib/mg.js`), una plantilla o `validate.py`: `$PY -I scripts/smoke_test.py` (~3 min; `--matrix` añade personalidades y formatos, 10–20 min más). Crea las 5 plantillas, exige 0 FAIL y 0 WARN en el validador y corre controles negativos (texto encimado, fuera de zona, `Date.now()`, reemplazo sin continuidad) y positivos (líneas apiladas con `split`, construcción bajo un titular) para que un cambio del validador no deje de ver lo real ni invente fallos. También corre un control 3D (objeto cortado → `three-framing` FAIL) y prueba las herramientas: `formats.py` y `preview.py` abierto en Chromium (formato, tamaño real, recarga en vivo, aviso de tamaño fijo). No cubre Remotion ni el sonido; `--no-tools` salta las herramientas.
 - `MG.text` con `split` envuelve cada palabra en una máscara con relleno invisible (0,14 em arriba, 0,18 em abajo, margen negativo). `validate.py` lo descuenta al medir (`MEASURE`). Si cambias ese envoltorio en el kit, ajusta también `MEASURE`.
 - No dejes salidas del validador (`contact_sheet.png`, `validation_report.json`) dentro del skill: pasa siempre `--sheet` y `--report` hacia el proyecto.
+
+## Otros agentes y chats sin ejecución
+
+- `references/agentes.md` — usar esta skill en Codex, Antigravity/Gemini y en chats sin ejecución (visor de un solo HTML + prompt para LLM); qué hacer si el agente no ve imágenes o no tiene herramienta de envío de archivos. No cambia nada del flujo de arriba.

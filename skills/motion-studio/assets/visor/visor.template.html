@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>motion-studio — visor</title>
+<style>
+:root{--bg:#0b0d12;--panel:#151923;--ink:#e8ecf2;--mut:#8a93a6;--acc:#ff5a36;--font-display:system-ui,'Segoe UI',Arial,sans-serif;--font-body:system-ui,'Segoe UI',Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.35 system-ui,sans-serif}
+body{display:grid;grid-template-columns:minmax(300px,38%) 1fr;grid-template-rows:1fr auto;height:100vh}
+#left{padding:12px;display:flex;flex-direction:column;gap:8px;min-height:0;grid-row:1/3}
+textarea{flex:1;min-height:0;background:#0f121a;color:#d7e0f0;border:1px solid #2a3142;border-radius:8px;padding:10px;font:12px/1.4 ui-monospace,Menlo,monospace;resize:none;tab-size:2}
+#stage{display:flex;align-items:center;justify-content:center;padding:12px;min-height:0}
+#host{position:relative;box-shadow:0 0 0 1px #2a3142;background:#000}
+#bar{padding:8px 14px 12px;background:var(--panel);display:flex;flex-direction:column;gap:8px}
+#row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,select{background:#232a3a;color:var(--ink);border:1px solid #303a50;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--acc)}button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+input[type=range]{width:100%;accent-color:var(--acc)}#t{font-variant-numeric:tabular-nums;min-width:130px}#msg{color:var(--mut);font-size:12px}
+#msg.err{color:#ff8a8a;white-space:pre-wrap}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}#left{grid-row:auto;max-height:42vh}}
+</style></head><body>
+<div id="left">
+<div id="row"><b>timeline.js</b><span id="msg">Pega aquí lo que escribió tu LLM (window.SCENE = {…}) y pulsa Cargar.</span></div>
+<textarea id="code" spellcheck="false"></textarea>
+<div id="row"><button class="main" id="load">Cargar ▶</button>
+<select id="fmt"><option value="1080x1920">9:16 · 1080×1920</option><option value="1920x1080">16:9 · 1920×1080</option><option value="1080x1080">1:1 · 1080×1080</option><option value="1080x1350">4:5 · 1080×1350</option></select>
+<select id="pers"></select><button id="save">Guardar .js</button></div>
+</div>
+<div id="stage"><div id="host"></div></div>
+<div id="bar"><input id="scrub" type="range" min="0" max="1" step="0.001" value="0">
+<div id="row"><button id="play">▶ Play</button><button id="prev">◀ 1</button><button id="next">1 ▶</button><span id="t">0,00 / 0,00 s</span><span id="msg2" style="color:var(--mut);font-size:12px;margin-left:auto">Sin sonido ni exportación aquí: para MP4 con audio, usa render.py (ver agentes.md).</span></div></div>
+<script>/*GSAP*/__GSAP__</script>
+<script>/*MG*/__MG__</script>
+<script>/*THREE*/__THREE__</script>
+<script>window.TOKENS = __TOKENS__;</script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},FPS=30,tl=null,dur=0,playing=false,last=0,raf=0,cur=0;
+var EX=__EXAMPLE__;
+$('code').value=EX;
+var PK=Object.keys(window.TOKENS.personalities);
+PK.forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;$('pers').appendChild(o)});
+$('pers').value=PK.indexOf('premium')>=0?'premium':PK[0];
+function fail(e){var m=$('msg');m.className='err';m.textContent=String(e&&e.stack||e).split('\n').slice(0,4).join('\n')}
+function fit(){var s=$('fmt').value.split('x'),W=+s[0],H=+s[1],box=$('stage').getBoundingClientRect(),k=Math.min((box.width-24)/W,(box.height-24)/H);var h=$('host');h.style.width=W*k+'px';h.style.height=H*k+'px';return [W,H]}
+function load(){
+  playing=false;cancelAnimationFrame(raf);$('play').textContent='▶ Play';
+  var m=$('msg');m.className='';m.textContent='';
+  try{
+    var host=$('host');host.innerHTML='';var wh=fit();
+    window.SCENE=null;(new Function($('code').value))();
+    if(!window.SCENE||!window.SCENE.build)throw new Error('El código debe definir window.SCENE = { bg, build(MG,T,S,tl) }');
+    MG.reset();MG.use(window.gsap);
+    var T=MG.tokens(window.TOKENS,$('pers').value);
+    var S=MG.stage({w:wh[0],h:wh[1],bg:window.SCENE.bg,host:host});
+    tl=gsap.timeline({paused:true});
+    var end=window.SCENE.build(MG,T,S,tl);tl.set({},{},end);
+    MG.expose(tl,{});dur=tl.duration();
+    var sc=$('scrub');sc.max=dur;sc.value=0;seek(0);
+    m.textContent='Cargada: '+dur.toFixed(2)+' s';
+  }catch(e){fail(e)}
+}
+function seek(t){if(!tl)return;cur=Math.max(0,Math.min(t,dur));tl.pause();tl.time(Math.max(1e-4,cur));$('scrub').value=cur;$('t').textContent=cur.toFixed(2).replace('.',',')+' / '+dur.toFixed(2).replace('.',',')+' s'}
+function tick(ts){if(!playing)return;var dt=(ts-last)/1000;last=ts;var n=cur+dt;if(n>=dur){n=dur;playing=false;$('play').textContent='▶ Play'}seek(n);if(playing)raf=requestAnimationFrame(tick)}
+$('load').onclick=load;$('fmt').onchange=load;$('pers').onchange=load;
+$('play').onclick=function(){if(!tl)return;if(playing){playing=false;$('play').textContent='▶ Play';return}if(cur>=dur)seek(0);playing=true;$('play').textContent='❚❚ Pausa';last=performance.now();raf=requestAnimationFrame(tick)};
+$('prev').onclick=function(){playing=false;seek(cur-1/FPS)};$('next').onclick=function(){playing=false;seek(cur+1/FPS)};
+$('scrub').oninput=function(){playing=false;seek(+this.value)};
+$('save').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('code').value],{type:'text/javascript'}));a.download='timeline.js';a.click()};
+addEventListener('resize',load);
+document.addEventListener('keydown',function(e){if(e.target.tagName==='TEXTAREA')return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click();if(e.key===' '){e.preventDefault();$('play').click()}});
+load();
+})();
+</script></body></html>
