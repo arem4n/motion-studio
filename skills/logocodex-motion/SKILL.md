@@ -36,11 +36,11 @@ python3 -I scripts/grid_preview.py --image logo.png --out grid.png            # 
 python3 -I scripts/split_logo_layers.py --image logo.png --config layers.config.json --out layers.json --js layers.js --preview layers_preview.png
 ```
 - Mira `grid.png` (Read) y define polígonos/rectángulos en `layers.config.json` (formato en la cabecera del script;
-  ejemplo real: `examples/areman/layers.config.json`).
+  la cabecera de `scripts/split_logo_layers.py` trae un ejemplo completo).
 - Una capa = un significado. **Si una forma cumple dos funciones (la montaña que es la letra A) no la partas.**
 - Abre `layers_preview.png` (cada capa en un color) para confirmar que ninguna se llevó píxeles ajenos.
   Usa `overlap: 2` en la capa que se pinta encima para esconder la costura de antialiasing entre capas vecinas.
-- **Logo blanco/claro sobre PNG transparente** (se ve blanco sobre blanco): pon `"mode": "alpha"` en la config (la tinta es la parte opaca), usa `ink: '#fff'` y fondo oscuro en `scene.html`, y valida con `--source-mode alpha`. Caso: `examples/tommybox/`.
+- **Logo blanco/claro sobre PNG transparente** (se ve blanco sobre blanco): pon `"mode": "alpha"` en la config (la tinta es la parte opaca), usa `ink: '#fff'` y fondo oscuro en `scene.html`, y valida con `--source-mode alpha`.
 - Si el usuario tiene el SVG, se puede usar directamente separando por grupos; el flujo anterior es para PNG.
 
 Dependencias: `pip install potracer opencv-python pillow --break-system-packages`. **Alternativa sin tocar el sistema**: `python3 ../motion-studio/scripts/setup.py --with-logocodex` las instala en el venv privado de motion-studio; luego corre estos scripts con `$(python3 ../motion-studio/scripts/setup.py --print) -I scripts/…` en vez de `python3 -I`.
@@ -50,12 +50,12 @@ Dependencias: `pip install potracer opencv-python pillow --break-system-packages
 python3 -I scripts/new_scene.py --project ./mi-video --layers layers.json --archetype sabio
 ```
 Genera `scene.html` (cargador mínimo), `timeline.js` (la animación: `buildTimeline(kit, stg, T, tl)`), `lib/motion-kit.js`, `tokens.js`, `layers.js` y copia GSAP con todos sus plugins
-(gratis en npm desde 3.13). Para partir de una escena terminada usa `--scene examples/areman/scene.html` (copia el `timeline.js` vecino).
+(gratis en npm desde 3.13). Para partir de una escena ya hecha usa `--scene ruta/a/scene.html` (copia el `timeline.js` vecino); la plantilla base es `assets/templates/scene.starter.html` + `timeline.starter.js`.
 
 ### 4 · Escribir la escena
 Edita `timeline.js`: exporta `buildTimeline(kit, stg, T, tl)`, agrega los tweens a `tl` (en pausa) y devuelve la duración total. `scene.html` solo lo monta y llama `kit.expose(tl)`; así el mismo archivo sirve para Remotion (`assets/templates/remotion/`, probado).
 Usa los helpers del kit y los **tokens** (`T.d()` escala duraciones por el tempo del arquetipo, `T.ease.*`, `T.gap()`,
-`T.hold`). Estructura en tres actos con comentarios que expliquen *por qué* entra cada cosa (ver `examples/areman/scene.html`).
+`T.hold`). Estructura en tres actos con comentarios que expliquen *por qué* entra cada cosa (ver `assets/templates/timeline.starter.js`).
 
 | Helper | Qué hace |
 |---|---|
@@ -103,7 +103,7 @@ Mostrar la letra escondida (teñirla, subrayarla) explica lo obvio y rebaja el s
 el movimiento**: la A de la montaña se *escribe* con dos trazos que bajan por sus pendientes (`sweep`); la M de las alas
 es la pose más alta del despliegue (`unfold` con overshoot), y en ese mismo golpe caen las letras A y M del nombre y el
 resto se arma alrededor. El espectador lo siente sin que se le explique. Para esto parte el símbolo en las capas que el
-movimiento necesita (`examples/areman/layers.config.json`: mitades de la montaña, cabeza y alas separadas).
+movimiento necesita (p. ej. en un escudo con montaña y cóndor: mitades de la montaña, cabeza y alas por separado).
 
 ## Reglas de oro (con su porqué)
 
@@ -132,5 +132,3 @@ movimiento necesita (`examples/areman/layers.config.json`: mitades de la montañ
 - `references/storyboard-from-semiotics.md` — análisis → storyboard; tabla de actos; léxico de movimiento por signo; plantilla de brief.
 - `references/archetypes-to-motion.md` — cómo leer los tokens, elegir arquetipo, ejemplos de los casos del manual.
 - `references/determinism-and-engines.md` — reglas de determinismo, plugins GSAP, destinos de render (este skill, Remotion, Hyperframes).
-- `examples/tommybox/` — logo claro sobre transparencia, arquetipo Héroe, 3,2 s: figura que se construye de abajo hacia arriba y el box que cierra.
-- `examples/areman/` — caso completo: `layers.config.json`, `layers.json`, `scene.html` + `timeline.js` (escudo AreMan v2, arquetipo Ancestro, 6,4 s, 9:16; tipomorfía como guía).
