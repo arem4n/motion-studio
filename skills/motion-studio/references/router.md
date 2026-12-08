@@ -3,6 +3,8 @@
 Decide el motor **antes** de escribir código y dile al usuario en una línea por qué (para que pueda corregirlo):
 `Motor: GSAP — kinetic puro, sin clips ni audio de entrada.` / `Motor: híbrido — 2 clips de video con audio + títulos animados.`
 
+Showreels o reels de portafolio: estructura en 4 actos en `references/showreel.md`; si traen clips de video o voz, aplica la tabla de abajo (Remotion).
+
 ## Criterios (en este orden; el primero que se cumple decide)
 
 | Si el encargo trae… | Motor | Por qué |

@@ -5,7 +5,7 @@
 
 Trabaja en un directorio temporal; nunca escribe en la skill. Sale con código 1 si algo falla. Tarda ~2 min (instala fuentes de npm por plantilla).
 
-1. PLANTILLAS: para cada formato (kinetic, data, explainer, three, blank) hace `new_project.py` SIN --fonts (así se vigila el KeyError de
+1. PLANTILLAS: para cada formato (kinetic, data, explainer, three, blank, showreel) hace `new_project.py` SIN --fonts (así se vigila el KeyError de
    'three') en 1080x1920 / corporate, corre `validate.py` y exige **0 FAIL y 0 WARN** (los 14 checks en PASS), y `entity_qa.py` sin FAIL.
    Con --matrix (10–20 min más): cada formato además con las 6 personalidades en 1080x1920 y con `corporate` en 1920x1080 y 1080x1080;
    ahí se exige **0 FAIL** (los WARN se listan: `fast-move`, `hook` con `calm`… son avisos conocidos, no fallos).
@@ -38,7 +38,7 @@ import tempfile
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
-FORMATS = ["kinetic", "data", "explainer", "three", "blank"]
+FORMATS = ["kinetic", "data", "explainer", "three", "blank", "showreel"]
 SIZE = "1080x1920"
 
 HEAD = "window.SCENE = { bg: '#0c0c0f', build: function (MG, T, S, tl) {\n  var sc = S.scene('main'); MG.show(tl, sc, 0);\n"

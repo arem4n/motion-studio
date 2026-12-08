@@ -40,6 +40,9 @@ Las cinco plantillas pasan `validate.py` con 14/14 en 1080×1920 `corporate`, y 
 - Costes: WebGL va por GPU si el proceso puede abrir `/dev/dri/renderD128` (automático; `MOTION_STUDIO_GPU=0|1` lo fuerza) y si no, por software (SwiftShader), unas 3–4 veces más lento; sombras suaves y mallas grandes pesan sobre todo en software. El resultado es estable entre corridas en ambos modos, pero GPU y software no dan los mismos píxeles exactos (diferencia invisible, ~53 dB PSNR): no compares cuadros de uno contra el otro. Prueba con `--still` antes de renderizar entero.
 - Modelos GLTF/texturas: no incluidos en el kit; si hacen falta, cárgalos en el build con `MG.ready` extendido y registra la promesa antes de exponer (aún sin plantilla: avísalo).
 
+## showreel — portafolio en 4 actos
+Hook → capacidades → evidencia → cierre + CTA, con la duración total y las proporciones de cada acto en un bloque `BRIEF` (se normalizan a 100 %). Una barra de acento cruza los cuatro actos y se transforma en cada corte. Sin clips: paneles marcados `CLIP n`; los datos dudosos van como `(indicar)`. Estructura y reglas: `references/showreel.md`. Con clips de video o voz, motor Remotion.
+
 ## blank — todo lo demás
 Títulos de apertura, lower thirds, promos de producto, pantallas de UI animadas, countdowns. Compón con `MG.text/box/image/icon`, elige un héroe por escena y aplica los cuatro actos. Para capturas de pantalla: `MG.image` con `fit:'contain'`, entrada `scale`/`rise` suave y un solo foco (resalta con `emph`, no animes toda la UI).
 

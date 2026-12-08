@@ -3,7 +3,7 @@
 
     python3 -I new_project.py --project ./promo --format kinetic --size 1080x1920 --personality impact [--fonts bebas-neue:400,inter:500,700]
 
-Formats (starting templates in assets/templates/): kinetic | data | explainer | three (3D hero object, Three.js) | blank
+Formats (starting templates in assets/templates/): kinetic | data | explainer | three (3D hero object, Three.js) | blank | showreel
 Creates:  scene.html (loader), timeline.js (the scene: edit this), vendor/gsap.min.js, lib/mg.js, tokens.js, fonts/ + fonts.css
 Fonts come from npm (@fontsource/*), so they are bundled with the project and render the same everywhere.
 """
@@ -16,13 +16,13 @@ import sys
 
 SKILL = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT_FONTS = {"kinetic": "bebas-neue:400,inter:500,700", "data": "inter:500,700,800", "explainer": "space-grotesk:500,700,inter:400,500",
-                 "three": "inter:500,700", "blank": "inter:500,700"}
+                 "three": "inter:500,700", "blank": "inter:500,700", "showreel": "inter:500,700,800"}
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--project", required=True)
-    ap.add_argument("--format", default="blank", choices=["kinetic", "data", "explainer", "three", "blank"])
+    ap.add_argument("--format", default="blank", choices=["kinetic", "data", "explainer", "three", "blank", "showreel"])
     ap.add_argument("--size", default="1080x1920")
     ap.add_argument("--personality", default="corporate")
     ap.add_argument("--fonts", help="family:weight[,weight][,family:weight]  (fontsource names, e.g. inter:500,700)")

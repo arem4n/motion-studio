@@ -14,6 +14,7 @@ Motion graphics por código: cada fotograma es una función pura del tiempo, as�
 | Animación, reel, explainer, dato animado, 3D, título, lower third, promo, UI animada | **esta** (por defecto) |
 | Lo mismo, pero con clips de video, voz en off o subtítulos | **esta**, motor Remotion (`references/router.md`) |
 | Nombra HyperFrames, quiere su estudio o su catálogo de bloques, o portar código Remotion | `hyperframes` / `remotion-to-hyperframes` |
+| Showreel o reel de portafolio (capacidades + evidencia + cierre) | **esta**; estructura en `references/showreel.md` (con clips de video o voz: Remotion) |
 | Logo con análisis semiótico LogocodeX | `logocodex-motion` |
 | Video o imágenes generados con IA, editar metraje sin gráficos | fuera de alcance: dilo |
 
