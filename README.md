@@ -24,6 +24,8 @@ Requisitos: Python 3, Node/npm, ffmpeg. Lo demás (numpy, scipy, Pillow, playwri
 
 Validaciones (`validate.py`, 15 comprobaciones): lint de determinismo, acceso aleatorio, gancho, final quieto, tramo estático, zona segura, tamaño, contraste, textos montados, huecos sin texto, señales de sonido, continuidad, movimiento rápido y tiempo de lectura; más `entity_qa.py` (cada elemento, fotograma a fotograma).
 
+Qué mide cada check, con qué umbral y qué NO garantiza: `skills/motion-studio/references/checks.md`.
+
 Tras cambiar el kit, una plantilla o el validador: `$PY -I skills/motion-studio/scripts/smoke_test.py` (`--matrix` para personalidades y formatos) y luego `python3 build.py`.
 
 `docs/` guarda mediciones y material que **no** se empaqueta en el `.skill` (datos de esta máquina y de piezas concretas).

@@ -86,6 +86,7 @@ Tabla completa de llamadas —escenas, transiciones, curvas, ambiente, look a ma
 - `references/remotion.md` — montar una o varias escenas en Remotion (`new_remotion.py`, `add_audio.py`), trampas, licencia.
 - `references/subtitulos.md` — subtítulos sincronizados con la voz (`Captions.tsx`, Scribe o Whisper local, texto exacto del guion).
 - `references/qa-por-entidad.md` — `entity_qa.py`: verificar cada elemento fotograma a fotograma.
+- `references/checks.md` — qué mide, con qué umbral y qué NO garantiza cada check de `validate.py` y `entity_qa.py` (falsos positivos y negativos conocidos).
 - `references/style-extraction.md` — extraer estilo de una referencia (paleta medida, ritmo, tipografía) y buscar un look con nombre en el catálogo local de 341 estilos (`~/referencias/code-animation-prompts`).
 
 ## Mantenimiento del skill (solo al modificarlo)
