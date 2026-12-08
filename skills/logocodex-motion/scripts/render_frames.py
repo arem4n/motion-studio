@@ -44,10 +44,16 @@ def main():
              "-movflags", "+faststart", args.out],
             stdin=subprocess.PIPE,
         )
-        for i in range(n):
-            ff.stdin.write(grab(page, min(i / args.fps, dur)))
-        ff.stdin.close()
-        ff.wait()
+        try:
+            for i in range(n):
+                ff.stdin.write(grab(page, min(i / args.fps, dur)))
+            ff.stdin.close()
+        except BrokenPipeError:
+            pass   # ffmpeg murió: el código de retorno de abajo lo reporta
+        rc = ff.wait()
+        out = pathlib.Path(args.out)
+        if rc != 0 or not out.is_file() or out.stat().st_size == 0:
+            raise SystemExit(f"ffmpeg falló (código {rc}) o no produjo {args.out}")
         print(f"{n} frames, {dur:.2f}s @ {args.fps}fps -> {args.out}")
         if errors:
             print("page errors:", *errors, sep="\n  ")

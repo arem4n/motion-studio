@@ -6,6 +6,7 @@
     python3 setup.py --print    # print the venv python path (use it instead of python3 for the other scripts)
     python3 setup.py --upgrade  # upgrade the packages (new Chromium build: renders may differ by a pixel; run smoke_test.py after)
     python3 setup.py --with-whisper   # also install faster-whisper (only needed by transcribe.py: local subtitles)
+    python3 setup.py --with-logocodex # also install potracer + opencv-python-headless (logocodex-motion) in this same venv
 
 The other scripts run with `python -I` (isolated mode ignores user site-packages), so system pip installs are invisible to
 them. A dedicated venv avoids that, and installs the Chromium build that matches the installed playwright version.
@@ -44,6 +45,7 @@ def main():
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--print", dest="show", action="store_true")
     ap.add_argument("--upgrade", action="store_true", help="upgrade playwright/numpy/scipy/pillow (changes the Chromium build: re-run smoke_test.py after)")
+    ap.add_argument("--with-logocodex", action="store_true", help="also install potracer + opencv-python-headless (logocodex-motion) in this venv")
     ap.add_argument("--with-whisper", action="store_true", help="also install faster-whisper (optional; for transcribe.py)")
     a = ap.parse_args()
     if a.show:
@@ -59,6 +61,8 @@ def main():
     run(PY, "-m", "playwright", "install", "chromium-headless-shell")
     if a.with_whisper:
         run(PY, "-m", "pip", "install", "--quiet", "faster-whisper")
+    if a.with_logocodex:
+        run(PY, "-m", "pip", "install", "--quiet", "potracer", "opencv-python-headless")
     m = missing()
     if m:
         sys.exit("setup incomplete, still missing: " + ", ".join(m))
