@@ -1,0 +1,6 @@
+{
+  "skill": "motion-studio",
+  "prompt": "Hazme un video con HyperFrames usando su catálogo de bloques de transición.",
+  "activa": false,
+  "porque": "La regla del usuario es: HyperFrames solo si lo nombra; en ese caso la skill correcta es hyperframes, no motion-studio."
+}

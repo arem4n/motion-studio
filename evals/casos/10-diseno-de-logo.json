@@ -1,0 +1,6 @@
+{
+  "skill": "logocodex-motion",
+  "prompt": "Diseña un logo nuevo para mi empresa de transporte.",
+  "activa": false,
+  "porque": "Diseñar un logo desde cero no es animar uno existente; la skill anima logos traídos por el usuario."
+}

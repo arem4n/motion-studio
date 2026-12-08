@@ -1,0 +1,6 @@
+{
+  "skill": "motion-studio",
+  "prompt": "Hazme un logo en SVG estático para mi cafetería, en verde y crema.",
+  "activa": false,
+  "porque": "Es una imagen fija, no una animación: la descripción excluye lo que no es video animado."
+}

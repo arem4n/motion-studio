@@ -1,0 +1,6 @@
+{
+  "skill": "motion-studio",
+  "prompt": "Necesito una animación de 10 s donde el número 87 % cuente hacia arriba y aparezca un gráfico de barras.",
+  "activa": true,
+  "porque": "Dato animado: figura en la descripción («gráficos de datos»)."
+}

@@ -1,0 +1,6 @@
+{
+  "skill": "motion-studio",
+  "prompt": "Hazme un reel animado vertical de 15 segundos con la frase 'Cada detalle cuenta' en tipografía cinética y sonido.",
+  "activa": true,
+  "porque": "Pide un video animado con texto y formato de reel: es el caso central de motion-studio (descripción: «reel/short animado», «tipografía cinética»)."
+}
