@@ -20,6 +20,9 @@ Trabaja en un directorio temporal; nunca escribe en la skill. Sale con código 1
      separadas                                 -> text-overlap NO debe dar FAIL (la regresión del relleno de máscara)
    - plantilla `three` en 9x16 sin el ajuste de
      encuadre por proporción (objeto cortado)  -> three-framing debe dar FAIL (el validador ve el 3D cortado en el borde)
+2b. DETERMINISMO POR HASH: `blank` se renderiza dos veces con render.py (--audio none) y se comparan los hashes de cada fotograma de
+   0–2 s (`ffmpeg -f framemd5`). Deben ser idénticos; si no, el mensaje da el primer fotograma que difiere. Control negativo (omitido con
+   --no-controls): una copia con `Math.random()` en la posición debe hacer FALLAR esta comparación.
 3. HERRAMIENTAS (--no-tools las salta):
    - `formats.py --only-sheet` sobre `blank` en 16x9 y 4x5: termina bien, 0 FAIL y arma la lámina de formatos.
    - `preview.py` en 127.0.0.1, abierto con Chromium: carga la escena, el selector de formato cambia el tamaño real (lo dice
@@ -69,6 +72,37 @@ def validate(scene, report, sheet, size=SIZE, query=None):
     r = run([HERE / "validate.py", "--scene", scene, "--size", size, "--report", report, "--sheet", sheet] + (["--query", query] if query else []))
     data = json.loads(pathlib.Path(report).read_text()) if pathlib.Path(report).exists() else {"results": []}
     return r, {x["check"].split(" ")[0]: x for x in data["results"]}
+
+
+def framemd5(video, seconds=2):
+    """Hash de cada fotograma de video de los primeros `seconds` s: lista de (n, hash)."""
+    r = subprocess.run(["ffmpeg", "-v", "error", "-t", str(seconds), "-i", str(video), "-map", "0:v", "-f", "framemd5", "-"],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError("ffmpeg framemd5 falló: " + (r.stderr.strip().splitlines() or ["?"])[-1][:160])
+    rows = [ln.split(",") for ln in r.stdout.splitlines() if ln and not ln.startswith("#")]
+    return [(i, ln[-1].strip()) for i, ln in enumerate(rows)]
+
+
+def render_twice_diff(scene, tmp, tag, fps=30):
+    """Renderiza `scene` dos veces y compara los fotogramas de 0–2 s. Devuelve None si son idénticos, o el texto del primer fallo."""
+    hs = []
+    for k in (1, 2):
+        out = tmp / f"{tag}-{k}.mp4"
+        r = run([HERE / "render.py", "--scene", scene, "--out", out, "--size", SIZE, "--fps", fps, "--audio", "none"])
+        if r.returncode != 0 or not out.exists():
+            return f"render {k} falló: " + (r.stderr or r.stdout).strip().splitlines()[-1][:160]
+        hs.append(framemd5(out))
+    a, b = hs
+    if len(a) != len(b):
+        return f"distinto número de fotogramas: {len(a)} vs {len(b)}"
+    if not a:
+        return "el render no produjo fotogramas"
+    for (n, ha), (_, hb) in zip(a, b):
+        if ha != hb:
+            bad = sum(1 for (_, x), (_, y) in zip(a, b) if x != y)
+            return f"primer fotograma distinto: #{n} (t={n / fps:.3f} s) {ha[:12]}… vs {hb[:12]}… ({bad}/{len(a)} difieren)"
+    return None
 
 
 def tools_preview(tmp, base, ok):
@@ -193,6 +227,27 @@ def main():
                 ok("three sin ajuste de encuadre en 9x16 -> three-framing FAIL", st == "fail", f"three-framing={st}")
             else:
                 ok("three sin ajuste de encuadre en 9x16 -> three-framing FAIL", False, "no se pudo preparar el control (¿cambió la plantilla?)")
+        print("2b) Determinismo: dos renders de blank, fotogramas de 0–2 s con el mismo hash")
+        base = tmp / "blank"
+        if not base.exists():
+            r = run([HERE / "new_project.py", "--project", base, "--format", "blank", "--size", SIZE])
+            if r.returncode != 0:
+                raise SystemExit("no se pudo crear blank: " + r.stderr[-200:])
+        diff = render_twice_diff(base / "scene.html", tmp, "det")
+        ok("blank: dos renders dan fotogramas idénticos (0–2 s)", diff is None, diff or "")
+        if not a.no_controls:
+            d = tmp / "ctl-det"
+            shutil.copytree(base, d, ignore=shutil.ignore_patterns("node_modules"))
+            tl_ = (d / "timeline.js").read_text()
+            marca = "x: S.w / 2,"
+            if marca in tl_:
+                (d / "timeline.js").write_text(tl_.replace(marca, "x: S.w / 2 + Math.random() * 600 - 300,", 1))   # valor que cambia en cada carga de la página
+                diff = render_twice_diff(d / "scene.html", tmp, "ctldet")
+                ok("Math.random() en la posición -> el chequeo de determinismo FALLA", diff is not None and "falló" not in diff, "no vio la diferencia" if diff is None else diff)
+                if diff:
+                    print("      (mensaje de ejemplo)", diff)
+            else:
+                ok("Math.random() en la posición -> el chequeo de determinismo FALLA", False, "no se pudo preparar el control (¿cambió la plantilla blank?)")
         if not a.no_tools:
             print("3) Herramientas: formats.py y preview.py")
             base = tmp / "blank"
