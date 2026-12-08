@@ -19,6 +19,18 @@ except ImportError:
                      "Run once:  python3 setup.py   then use the venv python it prints:  python3 setup.py --print")
 
 
+def browser_override():
+    """Navegador de respaldo que dejó setup.py cuando no se pudo descargar Chromium (~/.cache/motion-studio/browser.json, o la ruta de
+    MOTION_STUDIO_BROWSER_JSON). Sin ese archivo devuelve {} y playwright usa su propio Chromium, como siempre."""
+    import json
+    f = pathlib.Path(os.environ.get("MOTION_STUDIO_BROWSER_JSON") or pathlib.Path.home() / ".cache" / "motion-studio" / "browser.json")
+    try:
+        path = json.loads(f.read_text()).get("executable_path")
+    except (OSError, ValueError):
+        return {}
+    return {"executable_path": path} if path and os.path.exists(path) else {}
+
+
 def use_gpu():
     """WebGL por GPU (ANGLE/Vulkan) si el proceso puede abrir el nodo de render; si no, SwiftShader (CPU).
     MOTION_STUDIO_GPU=0 lo fuerza apagado, =1 encendido. Sin acceso al nodo, Vulkan deja la página SIN WebGL
@@ -39,7 +51,7 @@ def open_scene(scene, width, height, query=""):
             args = ["--force-color-profile=srgb", "--hide-scrollbars"]
             if use_gpu():
                 args += ["--use-angle=vulkan", "--enable-features=Vulkan", "--ignore-gpu-blocklist"]
-            browser = p.chromium.launch(args=args)
+            browser = p.chromium.launch(args=args, **browser_override())
         except Exception as e:
             if "Executable doesn't exist" in str(e):
                 raise SystemExit("Chromium for this playwright version is not installed.\n"
