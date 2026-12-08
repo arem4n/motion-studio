@@ -43,7 +43,7 @@ python3 -I scripts/split_logo_layers.py --image logo.png --config layers.config.
 - **Logo blanco/claro sobre PNG transparente** (se ve blanco sobre blanco): pon `"mode": "alpha"` en la config (la tinta es la parte opaca), usa `ink: '#fff'` y fondo oscuro en `scene.html`, y valida con `--source-mode alpha`. Caso: `examples/tommybox/`.
 - Si el usuario tiene el SVG, se puede usar directamente separando por grupos; el flujo anterior es para PNG.
 
-Dependencias: `pip install potracer opencv-python pillow --break-system-packages`.
+Dependencias: `pip install potracer opencv-python pillow --break-system-packages`. **Alternativa sin tocar el sistema**: `python3 ../motion-studio/scripts/setup.py --with-logocodex` las instala en el venv privado de motion-studio; luego corre estos scripts con `$(python3 ../motion-studio/scripts/setup.py --print) -I scripts/…` en vez de `python3 -I`.
 
 ### 3 · Crear el proyecto
 ```bash

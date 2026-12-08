@@ -6,7 +6,7 @@
 Trabaja en un directorio temporal; nunca escribe en la skill. Sale con código 1 si algo falla. Tarda ~2 min (instala fuentes de npm por plantilla).
 
 1. PLANTILLAS: para cada formato (kinetic, data, explainer, three, blank, showreel) hace `new_project.py` SIN --fonts (así se vigila el KeyError de
-   'three') en 1080x1920 / corporate, corre `validate.py` y exige **0 FAIL y 0 WARN** (los 14 checks en PASS), y `entity_qa.py` sin FAIL.
+   'three') en 1080x1920 / corporate, corre `validate.py` y exige **0 FAIL y 0 WARN** (los 14 checks que corren siempre en PASS; los condicionales —3D, `MG.inFrame`, voz— solo se evalúan cuando la escena los usa), y `entity_qa.py` sin FAIL.
    Con --matrix (10–20 min más): cada formato además con las 6 personalidades en 1080x1920 y con `corporate` en 1920x1080 y 1080x1080;
    ahí se exige **0 FAIL** (los WARN se listan: `fast-move`, `hook` con `calm`… son avisos conocidos, no fallos).
 2. CONTROLES NEGATIVOS del validador (sobre una copia de `blank`): un validador que "arregla" falsos positivos no debe dejar de ver lo real.
