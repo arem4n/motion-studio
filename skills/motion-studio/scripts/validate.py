@@ -173,7 +173,7 @@ def continuity_checks(page, D, fps, add):
         hit = [x for x in bnds if abs(x[0] - b["t"] - b["dur"] / 2) < 0.6]
         if hit:
             hit[0][1] = hit[0][1] or b["carried"]
-        elif b["type"] in ("cut", "fade", "push-left", "push-up", "wipe-right", "wipe-left", "zoom", "iris", "brush", "zoom-through"):
+        elif b["type"] in ("cut", "fade", "push-left", "push-up", "wipe-right", "wipe-left", "zoom", "iris", "brush", "zoom-through", "glitch", "whip-pan"):
             bnds.append([b["t"] + b["dur"] / 2, b["carried"]])
     bnds.sort()
     if not bnds:

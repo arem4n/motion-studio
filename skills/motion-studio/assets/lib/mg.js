@@ -23,6 +23,12 @@
  *   MG.boil / paper / stepped(12)              hand-painted look: boiling linework, paper, animation on twos
  *   MG.three(scene,{...})              Three.js canvas redrawn from timeline state after every seek (needs vendor/three.min.js)
  *   MG.rng(seed)                       seeded PRNG for any variation
+ *   MG.glow(tl,el,{color,radius,at,dur,release,hold})        bloom: coloured halo growing around an element (CSS drop-shadows)
+ *   MG.chroma(tl,el,{amount,at,dur,fps,jitter,seed})         RGB split (SVG filter), offsets seeded per step; transition type 'glitch' uses it
+ *   MG.scramble(tl,text,{at,dur,chars,fps,seed})             glyphs cycle and lock left to right (plain text, no split)
+ *   MG.ramp(tl,{at,from,to,speed,build})                     time remap over a stretch (slow-mo / speed ramp) -> {end, t(src)}
+ *   MG.particles(tl,S,{count,seed,at,dur,x,y,mode,...})      closed-form dots on S.overlay (burst | rise); no simulation
+ *   MG.transition type 'glitch' | 'whip-pan'                 RGB-split hard cut | sideways whip with horizontal blur (not shutter blur)
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -389,7 +395,7 @@
 
   /* ───────────────────────── transitions, camera ───────────────────────── */
   /**
-   * Move from scene A to scene B at time `at`. type: cut | fade | push-left | push-up | wipe-right | wipe-left | zoom | iris.
+   * Move from scene A to scene B at time `at`. type: cut | fade | push-left | push-up | wipe-right | wipe-left | zoom | iris | zoom-through | brush | glitch | whip-pan.
    * B must not be shown by anything else. Both scenes end in a defined state (A hidden, B shown, transforms reset).
    */
   api.transition = function (tl, A, B, o) {
@@ -399,6 +405,8 @@
     tl.set(b, { autoAlpha: 0 }, 0);
     if (type === 'zoom-through') return zoomThrough(tl, A, B, o, at, dur, o.ease || 'expo.inOut');
     if (type === 'brush') return brushWipe(tl, A, B, o, at, dur);
+    if (type === 'glitch') return glitchCut(tl, A, B, o, at, dur);
+    if (type === 'whip-pan') return whipPan(tl, A, B, o, at, dur);
     if (type === 'cut') {
       tl.set(b, { autoAlpha: 1 }, at); if (a) tl.set(a, { autoAlpha: 0 }, at); return at;
     }
@@ -693,6 +701,185 @@
   /** Register a sound cue at time t. names: hit | thud | whoosh | pop | tick | step | riser | sub | shimmer. Rendered by make_sfx.py. */
   api.cue = function (name, t, o) { cues.push(Object.assign({ name: name, t: t }, o || {})); };
 
+
+  /* ───────────────────────── effects: glow, chroma, glitch, scramble, ramp, particles, whip-pan ─────────────────────────
+   * Same contract as everything above: only tweens on the paused timeline. Every "random" value comes from MG.rng(seed) and is
+   * computed while BUILDING (never at render time); at render time each frame is a closed-form function of t. */
+  function nodeOf(t) { return t && t.el ? t.el : t; }
+  function svgEl(name, attrs) { var n = document.createElementNS(SVGNS, name); for (var k in attrs) n.setAttribute(k, attrs[k]); return n; }
+  function svgHost() { var s = svgEl('svg', { width: 0, height: 0 }); s.style.cssText = 'position:absolute;width:0;height:0'; STAGE.frame.appendChild(s); return s; }
+
+  /**
+   * Bloom: a coloured halo grows around an element (two stacked CSS drop-shadows). The filter is set ONCE at build time and never toggled:
+   * GSAP restores a reverted `filter` as the browser-RESOLVED string, which drops the var() link and made the frame depend on seek order.
+   * What is tweened are two plain numbers (CSS variables): the halo radius and its opacity. At opacity 0 the shadow is fully transparent.
+   * o: color ('#ffd166'), radius (24 px), at, dur (0.6), ease, release (s to fade it back out; default stays lit), hold (s lit before the release).
+   * The element is rendered through a filter from frame 0 (edges may differ by a pixel from an unfiltered one). Do not combine with MG.chroma on the same element.
+   */
+  api.glow = function (tl, target, o) {
+    o = o || {};
+    var at = o.at || 0, dur = o.dur || 0.6, R = o.radius == null ? 24 : o.radius, col = o.color || '#ffd166', rel = o.release || 0, hold = o.hold || 0;
+    var tint = 'color-mix(in srgb, ' + col + ' calc(var(--mg-glow-a) * 100%), transparent)';
+    list(target).forEach(function (t) {
+      var n = nodeOf(t), base = n.style.filter && n.style.filter !== 'none' ? n.style.filter + ' ' : '';
+      n.style.setProperty('--mg-glow', '0px'); n.style.setProperty('--mg-glow-a', '0');
+      n.style.filter = base + 'drop-shadow(0 0 calc(var(--mg-glow) * 0.35) ' + tint + ') drop-shadow(0 0 var(--mg-glow) ' + tint + ')';
+      tl.fromTo(n, { '--mg-glow': '0px', '--mg-glow-a': 0 }, { '--mg-glow': R + 'px', '--mg-glow-a': 1, duration: dur, ease: o.ease || 'power2.out', immediateRender: false }, at);
+      if (rel) tl.to(n, { '--mg-glow': '0px', '--mg-glow-a': 0, duration: rel, ease: 'power2.inOut' }, at + dur + hold);
+    });
+    return at + dur + (rel ? hold + rel : 0);
+  };
+
+  /**
+   * Chromatic aberration: the red and blue channels of an element slide apart (SVG filter: per-channel feColorMatrix + feOffset).
+   * o: amount (8 px peak), at, dur (0.4), fps (24, how often the offset changes), jitter (0.6: share of the offset that is seeded noise), seed.
+   * The offsets are a bell over [at, at+dur] times seeded noise, one value per step, all computed now. Filter is on only inside the window.
+   */
+  api.chroma = function (tl, target, o) {
+    o = o || {};
+    var at = o.at || 0, dur = o.dur || 0.4, amt = o.amount == null ? 8 : o.amount, fps = o.fps || 24, jit = o.jitter == null ? 0.6 : o.jitter;
+    var R = api.rng(o.seed || 11), steps = Math.max(2, Math.round(dur * fps)), host = svgHost();
+    list(target).forEach(function (t) {
+      var n = nodeOf(t), id = 'mg-chroma-' + (++uid), base = n.style.filter || 'none';
+      var f = svgEl('filter', { id: id, x: '-30%', y: '-30%', width: '160%', height: '160%', 'color-interpolation-filters': 'sRGB' });
+      var ch = function (m, res) { return svgEl('feColorMatrix', { 'in': 'SourceGraphic', type: 'matrix', values: m, result: res }); };
+      var ro = svgEl('feOffset', { 'in': 'r', dx: 0, dy: 0, result: 'ro' }), bo = svgEl('feOffset', { 'in': 'b', dx: 0, dy: 0, result: 'bo' });
+      [ch('1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', 'r'), ch('0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', 'g'), ch('0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0', 'b'),
+       ro, bo, svgEl('feBlend', { 'in': 'ro', in2: 'g', mode: 'screen', result: 'rg' }), svgEl('feBlend', { 'in': 'rg', in2: 'bo', mode: 'screen' })]
+        .forEach(function (x) { f.appendChild(x); });
+      host.appendChild(f);
+      tl.set(n, { filter: (base === 'none' ? '' : base + ' ') + 'url(#' + id + ')' }, at);
+      for (var i = 0; i < steps; i++) {
+        var env = Math.sin(Math.PI * (i + 0.5) / steps), a = amt * env * ((1 - jit) + jit * R()), dy = amt * 0.18 * env * (R() * 2 - 1);
+        tl.set(ro, { attr: { dx: a, dy: dy } }, at + i * dur / steps);
+        tl.set(bo, { attr: { dx: -a, dy: -dy } }, at + i * dur / steps);
+      }
+      tl.set([ro, bo], { attr: { dx: 0, dy: 0 } }, at + dur);
+      tl.set(n, { filter: base }, at + dur);
+    });
+    return at + dur;
+  };
+
+  /** Transition 'glitch': a hard cut at the middle of the window, with RGB split and seeded sideways jolts on both scenes. o: dur (0.4), amount (14), shake (26 px), fps, seed. */
+  function glitchCut(tl, A, B, o, at, dur) {
+    var a = A && A.el, b = B.el, fps = o.fps || 24, steps = Math.max(2, Math.round(dur * fps)), R = api.rng(o.seed || 5), shake = o.shake == null ? 26 : o.shake;
+    tl.set(b, { autoAlpha: 1 }, at + dur * 0.5);
+    if (a) tl.set(a, { autoAlpha: 0 }, at + dur * 0.5);
+    api.chroma(tl, a ? [a, b] : [b], { at: at, dur: dur, amount: o.amount == null ? 14 : o.amount, seed: (o.seed || 5) + 1, fps: fps });
+    for (var i = 0; i < steps; i++) {
+      var env = Math.sin(Math.PI * (i + 0.5) / steps), dx = (R() * 2 - 1) * shake * env, t = at + i * dur / steps;
+      if (a) tl.set(a, { x: dx }, t);
+      tl.set(b, { x: dx }, t);
+    }
+    if (a) tl.set(a, { x: 0 }, at + dur);
+    tl.set(b, { x: 0 }, at + dur);
+    return at + dur;
+  }
+
+  /**
+   * Transition 'whip-pan': the camera whips sideways. A and B ride one strip (B right behind A) that slides one frame width with a violent
+   * ease, and a horizontal blur (SVG feGaussianBlur, stdDeviation "x 0") peaks mid-move. A stylised look, NOT shutter motion blur.
+   * o: dur (0.5), dir ('left' default: content leaves to the left | 'right'), blur (70 px peak), ease ('expo.inOut'). Render with --shutter for the best result.
+   */
+  function whipPan(tl, A, B, o, at, dur) {
+    var a = A && A.el, b = B.el, dir = o.dir === 'right' ? 1 : -1, W = B.w, host = svgHost(), peak = (o.blur == null ? 70 : o.blur) + ' 0', ease = o.ease || 'expo.inOut';
+    var fx = function (el) {
+      var id = 'mg-whip-' + (++uid), f = svgEl('filter', { id: id, x: '-20%', y: '0%', width: '140%', height: '100%' }), g = svgEl('feGaussianBlur', { stdDeviation: '0 0' });
+      f.appendChild(g); host.appendChild(f);
+      tl.set(el, { filter: 'url(#' + id + ')' }, at);
+      tl.fromTo(g, { attr: { stdDeviation: '0 0' } }, { attr: { stdDeviation: peak }, duration: dur / 2, ease: 'power2.in', immediateRender: false }, at);
+      tl.to(g, { attr: { stdDeviation: '0 0' }, duration: dur / 2, ease: 'power2.out' }, at + dur / 2);
+      tl.set(el, { filter: 'none' }, at + dur);
+    };
+    tl.set(b, { autoAlpha: 1, x: -dir * W }, at);
+    tl.to(b, { x: 0, duration: dur, ease: ease }, at);
+    fx(b);
+    if (a) { tl.to(a, { x: dir * W, duration: dur, ease: ease }, at); fx(a); tl.set(a, { autoAlpha: 0, x: 0 }, at + dur); }
+    return at + dur;
+  }
+
+  /**
+   * Scramble: the glyphs of a plain text (no split) cycle through random characters and lock left to right until the real text shows.
+   * o: at, dur (0.8), chars (pool, default A-Z 0-9 and symbols), fps (24), seed, ease ('none'). Before `at` the text is fully scrambled (hide it with MG.in/opacity until then).
+   * Spaces and line breaks are kept. The glyph for (character, step) is looked up in a table filled from MG.rng at build time.
+   */
+  api.scramble = function (tl, text, o) {
+    o = o || {};
+    var n = nodeOf(text), at = o.at || 0, dur = o.dur || 0.8, fps = o.fps || 24, R = api.rng(o.seed || 21);
+    if (n.children && n.children.length) throw new Error('MG.scramble needs plain text: build it without split');
+    var pool = (o.chars || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+<>/').split(''), fin = n.textContent, len = fin.length, steps = Math.max(2, Math.round(dur * fps)), tbl = [];
+    for (var s = 0; s < steps; s++) { var row = []; for (var i = 0; i < len; i++) row.push(pool[Math.floor(R() * pool.length)]); tbl.push(row); }
+    function frame(p) {
+      var st = Math.min(steps - 1, Math.floor(p * steps)), fixed = Math.floor(p * (len + 1)), out = '';
+      for (var i = 0; i < len; i++) out += (i < fixed || /\s/.test(fin[i])) ? fin[i] : tbl[st][i];
+      return out;
+    }
+    var proxy = { p: 0 };
+    n.textContent = frame(0);
+    tl.to(proxy, { p: 1, duration: dur, ease: o.ease || 'none', onUpdate: function () { n.textContent = frame(proxy.p); } }, at);
+    return at + dur;
+  };
+
+  /**
+   * Time ramp over a stretch of the film: content authored in SOURCE seconds [from, to] plays at a speed that changes along the stretch.
+   *   var r = MG.ramp(tl, { at: 2, from: 0, to: 3, speed: [1, 0.25, 1], build: function (seg) { …tweens on `seg` in source seconds… } });
+   * `speed` is a number or keyframes spread evenly over the source span (1 = normal, 0.25 = quarter speed; clamped to >= 0.05). The stretch lasts
+   * the integral of 1/speed. Implemented as a proxy tween whose ease inverts the speed curve and drives a child timeline with seg.time(): a closed-form
+   * function of t, so any seek order gives the same frame. returns { end, t(srcSeconds) -> real seconds on tl }.
+   * Limits: MG.cue / MG.transition inside `build` are NOT remapped (they register in source time): place cues outside, using r.t(srcSeconds).
+   */
+  api.ramp = function (tl, o) {
+    var from = o.from || 0, to = o.to, at = o.at || 0, span = to - from;
+    if (!(span > 0)) throw new Error('MG.ramp needs to > from');
+    var sp = Array.isArray(o.speed) ? o.speed : [o.speed == null ? 1 : o.speed], M = 240, cum = [0];
+    var spd = function (u) { if (sp.length === 1) return Math.max(0.05, sp[0]); var x = u * (sp.length - 1), k = Math.min(sp.length - 2, Math.floor(x)), f = x - k; return Math.max(0.05, sp[k] + (sp[k + 1] - sp[k]) * f); };
+    for (var j = 1; j <= M; j++) cum.push(cum[j - 1] + (span / M) / spd((j - 0.5) / M));
+    var T = cum[M], seg = o.seg || gsap.timeline({ paused: true });
+    if (o.build) o.build(seg);
+    var srcAt = function (real) { var x = Math.max(0, Math.min(T, real)), lo = 0, hi = M; while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (cum[mid] <= x) lo = mid; else hi = mid; } return (lo + (x - cum[lo]) / (cum[lo + 1] - cum[lo])) / M; };
+    var proxy = { v: 0 }, put = function () { seg.time(Math.max(1e-4, from + proxy.v * span)); };
+    put();
+    tl.to(proxy, { v: 1, duration: T, ease: function (p) { return p <= 0 ? 0 : p >= 1 ? 1 : srcAt(p * T); }, onUpdate: put }, at);
+    return { end: at + T, t: function (src) { var u = (src - from) / span, lo = 0, hi = M; u = Math.max(0, Math.min(1, u)); var x = u * M, k = Math.min(M - 1, Math.floor(x)); return at + cum[k] + (cum[k + 1] - cum[k]) * (x - k); } };
+  };
+
+  /**
+   * Particles: N dots on S.overlay, each a closed-form function of the clock (no simulation, nothing accumulates): position = origin + direction * reach * ease(life)
+   * + gravity * (life time)^2 / 2. Every dot's direction, reach, size, colour, delay and life come from MG.rng(seed) at build time.
+   * o: count (60, max 400), seed, at, dur (1.4), x, y (origin, design px; default centre), mode ('burst' radial | 'rise' upward drift), spread (px reach, 420),
+   *    gravity (px/s^2, 600 burst; -80 rise), size ([6,14]), colors, shape ('circle' | 'square'). After `dur` every dot is gone, so the end frame is clean.
+   * The layer is inside .mg-overlay: validate.py / entity_qa.py do not measure it (like grain and vignette); the render does draw it.
+   */
+  api.particles = function (tl, S, o) {
+    o = o || {};
+    var N = Math.min(o.count || 60, 400), R = api.rng(o.seed || 9), at = o.at || 0, dur = o.dur || 1.4, rise = o.mode === 'rise';
+    var ox = o.x == null ? S.w / 2 : o.x, oy = o.y == null ? S.h / 2 : o.y, spread = o.spread || 420, g = o.gravity == null ? (rise ? -80 : 600) : o.gravity;
+    var sz = o.size || [6, 14], cols = o.colors || ['#ffd166', '#ff4d2e', '#f4f1ea'];
+    var layer = el('div', 'position:absolute;left:0;top:0;width:' + S.w + 'px;height:' + S.h + 'px;pointer-events:none');
+    S.overlay.appendChild(layer);
+    var P = [];
+    for (var i = 0; i < N; i++) {
+      var s = sz[0] + R() * (sz[1] - sz[0]), ang = rise ? -Math.PI / 2 + (R() - 0.5) * 0.9 : R() * Math.PI * 2;
+      var d = el('div', 'position:absolute;left:' + (-s / 2) + 'px;top:' + (-s / 2) + 'px;width:' + s + 'px;height:' + s + 'px;background:' + cols[Math.floor(R() * cols.length)] +
+        ';opacity:0;' + (o.shape === 'square' ? '' : 'border-radius:50%;'));
+      layer.appendChild(d);
+      P.push({ d: d, a: ang, r: spread * (0.35 + 0.65 * R()), delay: R() * 0.15, life: 0.6 + 0.4 * R(), rot: (R() - 0.5) * 540, ph: R() * 6.283 });
+    }
+    function draw(t) {
+      for (var i = 0; i < P.length; i++) {
+        var p = P[i], lu = (t - p.delay * dur) / (p.life * dur);
+        if (lu <= 0 || lu >= 1) { p.d.style.opacity = 0; continue; }
+        var e = 1 - Math.pow(1 - lu, 3), tt = lu * p.life * dur;
+        var x = ox + Math.cos(p.a) * p.r * e + (rise ? Math.sin(p.ph + lu * 5) * 18 : 0), y = oy + Math.sin(p.a) * p.r * e + 0.5 * g * tt * tt;
+        p.d.style.opacity = (1 - Math.pow(lu, 2.2)).toFixed(3);
+        p.d.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) rotate(' + (p.rot * lu).toFixed(1) + 'deg) scale(' + (1 - 0.5 * lu).toFixed(3) + ')';
+      }
+    }
+    var proxy = { u: 0 };
+    draw(0);
+    tl.to(proxy, { u: 1, duration: dur, ease: 'none', onUpdate: function () { draw(proxy.u * dur); } }, at);
+    return at + dur;
+  };
 
   /* ───────────────────────── 3D layer (Three.js) ───────────────────────── */
   var threes = [];

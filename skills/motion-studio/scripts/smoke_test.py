@@ -23,6 +23,10 @@ Trabaja en un directorio temporal; nunca escribe en la skill. Sale con código 1
 2b. DETERMINISMO POR HASH: `blank` se renderiza dos veces con render.py (--audio none) y se comparan los hashes de cada fotograma de
    0–2 s (`ffmpeg -f framemd5`). Deben ser idénticos; si no, el mensaje da el primer fotograma que difiere. Control negativo (omitido con
    --no-controls): una copia con `Math.random()` en la posición debe hacer FALLAR esta comparación.
+2c. EFECTOS DEL KIT (glow, chroma, glitch, scramble, ramp, particles, whip-pan) sobre `assets/fixtures/efectos`: validate.py 0 FAIL y entity_qa sin
+   FAIL (los WARN `continuity` y `fast-move` son esperados: glitch y whip-pan son cortes violentos); dos renders enteros con los mismos hashes; y, para
+   CADA efecto, (a) el fotograma es el mismo se llegue a él hacia adelante o hacia atrás (cazó un error real de glow) y (b) difiere de la misma escena
+   construida sin el efecto (`?nofx=1`): el efecto dibuja algo. Control negativo: una escena que acumula estado entre fotogramas debe FALLAR (a).
 3. HERRAMIENTAS (--no-tools las salta):
    - `formats.py --only-sheet` sobre `blank` en 16x9 y 4x5: termina bien, 0 FAIL y arma la lámina de formatos.
    - `preview.py` en 127.0.0.1, abierto con Chromium: carga la escena, el selector de formato cambia el tamaño real (lo dice
@@ -84,15 +88,15 @@ def framemd5(video, seconds=2):
     return [(i, ln[-1].strip()) for i, ln in enumerate(rows)]
 
 
-def render_twice_diff(scene, tmp, tag, fps=30):
-    """Renderiza `scene` dos veces y compara los fotogramas de 0–2 s. Devuelve None si son idénticos, o el texto del primer fallo."""
+def render_twice_diff(scene, tmp, tag, fps=30, size=SIZE, seconds=2):
+    """Renderiza `scene` dos veces y compara los fotogramas de 0–`seconds` s. Devuelve None si son idénticos, o el texto del primer fallo."""
     hs = []
     for k in (1, 2):
         out = tmp / f"{tag}-{k}.mp4"
-        r = run([HERE / "render.py", "--scene", scene, "--out", out, "--size", SIZE, "--fps", fps, "--audio", "none"])
+        r = run([HERE / "render.py", "--scene", scene, "--out", out, "--size", size, "--fps", fps, "--audio", "none"])
         if r.returncode != 0 or not out.exists():
             return f"render {k} falló: " + (r.stderr or r.stdout).strip().splitlines()[-1][:160]
-        hs.append(framemd5(out))
+        hs.append(framemd5(out, seconds))
     a, b = hs
     if len(a) != len(b):
         return f"distinto número de fotogramas: {len(a)} vs {len(b)}"
@@ -103,6 +107,76 @@ def render_twice_diff(scene, tmp, tag, fps=30):
             bad = sum(1 for (_, x), (_, y) in zip(a, b) if x != y)
             return f"primer fotograma distinto: #{n} (t={n / fps:.3f} s) {ha[:12]}… vs {hb[:12]}… ({bad}/{len(a)} difieren)"
     return None
+
+
+ACCUM = ("window.SCENE = { bg: '#0c0c0f', build: function (MG, T, S, tl) {\n  var sc = S.scene('m'); MG.show(tl, sc, 0);\n"
+         "  var d = MG.box(sc, { x: S.w / 2 - 100, y: S.h / 2 - 100, w: 200, h: 200, bg: '#ff4d2e', radius: 100 });\n"
+         "  var p = { v: 0 }, drift = 0;   // estado que se ACUMULA en cada llamada: lo contrario de un efecto en forma cerrada\n"
+         "  tl.to(p, { v: 1, duration: 2, ease: 'none', onUpdate: function () { drift += 3; d.style.marginLeft = drift + 'px'; } }, 0.5);\n"
+         "  MG.cue('hit', 0.5); return 4; } };\n")
+
+
+def fx_frames(scene, times=None, query="", size=(360, 640)):
+    """Fotogramas de `scene` pedidos en orden creciente y luego decreciente. times=None: usa window.FX_TIMES de la propia escena.
+    Devuelve (times, adelante, atrás), con cada fotograma como arreglo RGB."""
+    sys.path.insert(0, str(HERE))
+    import io
+    import numpy as np
+    from PIL import Image
+    from _scene_browser import open_scene, grab
+    px = lambda page, t: np.array(Image.open(io.BytesIO(grab(page, t))).convert("RGB")).astype(int)
+    with open_scene(scene, size[0], size[1], query) as (page, info, errors):
+        if times is None:
+            times = page.evaluate("window.FX_TIMES || null")
+            if not times:
+                raise RuntimeError("la escena no define window.FX_TIMES")
+        ts = sorted(set(round(v, 3) for v in (times.values() if isinstance(times, dict) else times)))
+        fwd = {t: px(page, t) for t in ts}
+        bwd = {t: px(page, t) for t in reversed(ts)}
+    return times, fwd, bwd
+
+
+def share(a, b):
+    """Parte de los píxeles que difieren en más de 16 en algún canal (el mismo criterio de random-access de validate.py)."""
+    import numpy as np
+    return float((np.abs(a - b).max(axis=2) > 16).mean())
+
+
+def fx_checks(tmp, ok, controls):
+    base = tmp / "blank"
+    if not base.exists():
+        r = run([HERE / "new_project.py", "--project", base, "--format", "blank", "--size", SIZE])
+        if r.returncode != 0:
+            raise SystemExit("no se pudo crear blank: " + r.stderr[-200:])
+    d = tmp / "fx"
+    shutil.copytree(base, d, ignore=shutil.ignore_patterns("node_modules"))
+    (d / "timeline.js").write_text((HERE.parent / "assets" / "fixtures" / "efectos" / "timeline.js").read_text())
+    r, res = validate(d / "scene.html", tmp / "fx.json", tmp / "fx.png")
+    fail = [f"{k}={v['status']}" for k, v in res.items() if v["status"] == "fail"]
+    warn = sorted(k for k, v in res.items() if v["status"] == "warn")
+    ok("fixture de efectos: validate sin FAIL" + (f" (WARN: {', '.join(warn)})" if warn else ""), bool(res) and not fail, ", ".join(fail))
+    r = run([HERE / "entity_qa.py", "--scene", d / "scene.html", "--size", SIZE])
+    ok("fixture de efectos: entity_qa sin FAIL", r.returncode == 0, (r.stdout.strip().splitlines() or ["?"])[-1][:160])
+    diff = render_twice_diff(d / "scene.html", tmp, "fxdet", fps=15, size="540x960", seconds=60)
+    ok("fixture de efectos: dos renders enteros con los mismos hashes", diff is None, diff or "")
+    try:
+        times, fwd, bwd = fx_frames(d / "scene.html")
+        _, nofx, _ = fx_frames(d / "scene.html", times, "nofx=1")
+    except Exception as e:
+        ok("efectos: capturas", False, str(e).splitlines()[0][:160]); return
+    for name, t in times.items():
+        t = round(t, 3)
+        sh = share(fwd[t], bwd[t])
+        ok(f"{name} (t={t}): mismo fotograma hacia adelante y hacia atrás", sh <= 0.0001, f"{sh * 100:.3f}% de los píxeles difiere")
+        sh = share(fwd[t], nofx[t])
+        ok(f"{name} (t={t}): difiere de la misma escena sin el efecto", sh > 0.0005, f"solo {sh * 100:.4f}% de los píxeles cambia: no dibuja nada")
+    if controls:
+        c = tmp / "fxctl"
+        shutil.copytree(base, c, ignore=shutil.ignore_patterns("node_modules"))
+        (c / "timeline.js").write_text(ACCUM)
+        _, f2, b2 = fx_frames(c / "scene.html", [1.0, 1.5, 2.0])
+        worst = max(share(f2[t], b2[t]) for t in f2)
+        ok("control: estado acumulado entre fotogramas -> la prueba de orden FALLA", worst > 0.0001, "no vio la diferencia")
 
 
 def tools_preview(tmp, base, ok):
@@ -248,6 +322,8 @@ def main():
                     print("      (mensaje de ejemplo)", diff)
             else:
                 ok("Math.random() en la posición -> el chequeo de determinismo FALLA", False, "no se pudo preparar el control (¿cambió la plantilla blank?)")
+        print("2c) Efectos del kit: glow, chroma, glitch, scramble, ramp, particles, whip-pan")
+        fx_checks(tmp, ok, not a.no_controls)
         if not a.no_tools:
             print("3) Herramientas: formats.py y preview.py")
             base = tmp / "blank"
