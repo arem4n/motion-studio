@@ -45,4 +45,4 @@ Mide cada elemento (`.mg-text`, `.mg-box`, `.mg-shape`, `.mg-img`, `svg` y todo 
 No ve texto tapado por geometría 3D. Los fondos a cuadro completo (> 80 % del área) no se consideran actores.
 
 ## Lo que ningún check mide
-Calidad estética, coherencia de marca, que el sonido sea bueno (el audio sintético no se escucha ni se analiza aquí), que el mensaje se entienda, ni que el render final sea idéntico entre máquinas distintas (sin verificar; entre dos renders en esta máquina lo cubre `smoke_test.py`, sección 2b).
+Calidad estética, coherencia de marca, que el sonido sea bueno (aquí no se escucha ni se analiza el audio, ni las muestras ni la síntesis), que el mensaje se entienda, ni que el render final sea idéntico entre máquinas distintas (sin verificar; entre dos renders en esta máquina lo cubre `smoke_test.py`, sección 2b).

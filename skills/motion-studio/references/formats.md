@@ -1,7 +1,7 @@
 # Recetas por formato
 
 Todos arrancan de `assets/templates/<formato>/`. Duraciones orientativas con tempo 1.0.
-Las cinco plantillas pasan `validate.py` con 14/14 en 1080×1920 `corporate`, y sin FAIL en las 6 personalidades y en 1920×1080 y 1080×1080 (`smoke_test.py --matrix`). Avisos conocidos que no son fallos: `fast-move` en horizontal y con `playful` (render con `--shutter 8`), `hook` con `calm` (arranca a los 0,6–0,7 s).
+Las cinco plantillas pasan `validate.py` con 15/15 en 1080×1920 `corporate`, y sin FAIL en las 6 personalidades y en 1920×1080 y 1080×1080 (`smoke_test.py --matrix`). Avisos conocidos que no son fallos: `fast-move` en horizontal y con `playful` (render con `--shutter 8`), `hook` con `calm` (arranca a los 0,6–0,7 s).
 
 ## kinetic — mensaje en golpes (reels, ganchos, anuncios)
 - Estructura: hook (2–3 líneas gigantes, una por golpe) → el hook sale y **la barra de acento crece hasta ser el botón** (`MG.morph`: algo sobrevive al cambio) → línea de apoyo + CTA. Una sola escena; si necesitas dos, usa una transición que lleve algo (`zoom-through`, `morph`, `carry`).

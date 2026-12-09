@@ -14,7 +14,7 @@ Showreels o reels de portafolio: estructura en 4 actos en `references/showreel.m
 | **Muchas variantes** de una misma pieza desde datos (N productos, N personas) | **Remotion** (props + `calculateMetadata`, un render por fila) | props tipadas y duración calculada por dato |
 | El usuario quiere **mover los cursores en un estudio** y editar a mano | **Remotion** (`npx remotion studio`) | Studio es el valor de Remotion |
 | Algunas escenas son clips/subtítulos **y otras** tipografía cinética, logo, UI, 3D | **Híbrido** | Remotion como contenedor; las escenas de gráficos las pone GSAP |
-| Todo lo demás: tipografía cinética, dato animado, explicador, objeto 3D, UI, título, lower third | **GSAP** (`render.py`) | camino por defecto, probado, con validador y sonido sintético |
+| Todo lo demás: tipografía cinética, dato animado, explicador, objeto 3D, UI, título, lower third | **GSAP** (`render.py`) | camino por defecto, probado, con validador y sonido |
 
 **Alcance honesto.** Probado: el híbrido (una o varias escenas GSAP en secuencia, con un clip nativo intercalado, `new_remotion.py` + `add_audio.py`)
 y los subtítulos con voz. **No probado:** variantes desde datos, escenas `MG.three` dentro de Remotion. Si el encargo cae ahí, dilo antes de empezar.
@@ -40,7 +40,7 @@ lo que se ejecuta son los `--scene` de `new_remotion.py` (`references/remotion.m
 |---|---|---|---|
 | `validate.py` (legibilidad, pacing, safe-area, contraste…) | sí | **no** (usa fotogramas + ojo, ver `remotion.md`) | sí, sobre la parte GSAP vía `scene.html` |
 | `entity_qa.py` | sí | no | sí, sobre la parte GSAP |
-| Sonido sintético (`MG.cue` → `make_sfx.py`) | sí | no | sí: `scripts/add_audio.py` (audio idéntico bit a bit al de `render.py`) |
+| Sonido desde cues (`MG.cue` → `make_sfx.py`) | sí | no | sí: `scripts/add_audio.py` (audio idéntico bit a bit al de `render.py`) |
 | Three.js (`MG.three`) | sí | `@remotion/three` (ver docs oficiales) | **no** (el script lo rechaza) |
 | Vista previa interactiva | no (hoja de contactos) | `remotion studio` | `remotion studio` |
 

@@ -4,7 +4,7 @@ Dos skills de Claude para generar motion graphics en video de forma determinista
 
 | Skill | Para qué |
 |---|---|
-| `skills/motion-studio` | Motion graphics generales: tipografía cinética, datos, explicadores, objetos 3D (Three.js), lower thirds, con sonido sintético y validación automática. |
+| `skills/motion-studio` | Motion graphics generales: tipografía cinética, datos, explicadores, objetos 3D (Three.js), lower thirds, con sonido (muestras CC0 + síntesis) y validación automática. |
 | `skills/logocodex-motion` | Animación de logotipos guiada por semiótica LogocodeX (arquetipos, tipomorfía como guía oculta). |
 
 **Fuente única:** `skills/` es la única copia editable. La skill instalada en Claude Code (`~/.claude/skills/motion-studio`) es un enlace simbólico a `skills/motion-studio`, así que no hay nada que sincronizar. `dist/` trae los `.skill` empaquetados; se regeneran con `python3 build.py` después de cualquier cambio (la copia de claude.ai solo se actualiza subiendo de nuevo `dist/motion-studio.skill`).
@@ -22,7 +22,7 @@ $PY -I skills/motion-studio/scripts/render.py --scene proy/scene.html --out vide
 `render.py` elige solo cuántos navegadores usar según la RAM libre (≈0,9 GB por navegador a 1080p, ≈2 GB a 4K, dejando 1,5 GB libres).
 Requisitos: Python 3, Node/npm, ffmpeg. Lo demás (numpy, scipy, Pillow, playwright + Chromium) lo instala `setup.py`.
 
-Validaciones (`validate.py`: 14 corren siempre sobre una escena 2D y el resto son condicionales —3D, marcas `MG.inFrame`, voz—; el catálogo completo está en el docstring del script): lint de determinismo, acceso aleatorio, gancho, final quieto, tramo estático, zona segura, tamaño, contraste, textos montados, huecos sin texto, señales de sonido, continuidad, movimiento rápido y tiempo de lectura; más `entity_qa.py` (cada elemento, fotograma a fotograma).
+Validaciones (`validate.py`: 15 corren siempre sobre una escena 2D y el resto son condicionales —3D, marcas `MG.inFrame`, voz—; el catálogo completo está en el docstring del script): lint de determinismo, acceso aleatorio, gancho, final quieto, tramo estático, zona segura, tamaño, contraste, textos montados, cortes de etiqueta, huecos sin texto, señales de sonido, continuidad, movimiento rápido y tiempo de lectura; más `entity_qa.py` (cada elemento, fotograma a fotograma).
 
 Qué mide cada check, con qué umbral y qué NO garantiza: `skills/motion-studio/references/checks.md`.
 
@@ -33,7 +33,7 @@ Tras cambiar el kit, una plantilla o el validador: `$PY -I skills/motion-studio/
 `PIEZAS.md` es la evidencia: qué se publicó, con qué proyecto y qué dijo el validador sobre cada pieza. `docs/validacion-piezas-2026-11-30.md` es la primera corrida de `validate.py` contra material publicado (0 FAIL en las 5 piezas de la serie; 2 FAIL de geometría en dos bloques de cine-espejo).
 
 ## Estado y límites
-- El sonido es sintético y no ha sido auditado por una persona.
+- El sonido (muestras CC0 y síntesis) no ha sido auditado por una persona.
 - No hay evaluación comparativa formal ni descripción optimizada para activación automática.
 - No exporta a HyperFrames (ver `skills/motion-studio/references/engine.md`).
 - Remotion es opcional (clips, voz con subtítulos, varias escenas): `references/router.md`, `remotion.md`, `subtitulos.md`. Su licencia depende del tamaño de la empresa.
