@@ -26,7 +26,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}#t{font-variant-numeric:tab
 </div>
 <div id="stage"><div id="host"></div></div>
 <div id="bar"><input id="scrub" type="range" min="0" max="1" step="0.001" value="0">
-<div id="row"><button id="play">▶ Play</button><button id="prev">◀ 1</button><button id="next">1 ▶</button><span id="t">0,00 / 0,00 s</span><span id="msg2" style="color:var(--mut);font-size:12px;margin-left:auto">Sin sonido ni exportación aquí: para MP4 con audio, usa render.py (ver agentes.md).</span></div></div>
+<div id="row"><button id="play">▶ Play</button><button id="prev">◀ 1</button><button id="next">1 ▶</button><span id="t">0,00 / 0,00 s</span><label style="font-size:12px;color:var(--mut);margin-left:auto"><input type="checkbox" id="snd" checked> Sonido</label><span id="msg2" style="color:var(--mut);font-size:12px">Preview de audio sintético: solo aproxima los timbres. El MP4 final (render.py, ver agentes.md) usa muestras CC0 reales y master a −14 LUFS.</span></div></div>
 <script>/*GSAP*/__GSAP__</script>
 <script>/*MG*/__MG__</script>
 <script>/*THREE*/__THREE__</script>
@@ -53,15 +53,31 @@ function load(){
     var S=MG.stage({w:wh[0],h:wh[1],bg:window.SCENE.bg,host:host});
     tl=gsap.timeline({paused:true});
     var end=window.SCENE.build(MG,T,S,tl);tl.set({},{},end);
-    MG.expose(tl,{});dur=tl.duration();
+    EXPO={};MG.expose(tl,EXPO);dur=tl.duration();
     var sc=$('scrub');sc.max=dur;sc.value=0;seek(0);
     m.textContent='Cargada: '+dur.toFixed(2)+' s';
   }catch(e){fail(e)}
 }
 function seek(t){if(!tl)return;cur=Math.max(0,Math.min(t,dur));tl.pause();tl.time(Math.max(1e-4,cur));$('scrub').value=cur;$('t').textContent=cur.toFixed(2).replace('.',',')+' / '+dur.toFixed(2).replace('.',',')+' s'}
-function tick(ts){if(!playing)return;var dt=(ts-last)/1000;last=ts;var n=cur+dt;if(n>=dur){n=dur;playing=false;$('play').textContent='▶ Play'}seek(n);if(playing)raf=requestAnimationFrame(tick)}
+/* Preview de audio: cada MG.cue es (nombre, t) y su pico cae en t (whoosh y riser terminan en t). MG.expose las deja en window.__cues. */
+var actx=null,schedTo=0,EXPO={};
+var CP={hit:[90,'square',.12,.5],thud:[60,'sine',.18,.6],tick:[2400,'square',.03,.25],step:[180,'triangle',.06,.4],pop:[500,'sine',.08,.5],shimmer:[5200,'sine',.25,.2],whoosh:[300,'sawtooth',.35,.3],riser:[200,'sawtooth',.5,.35],sub:[50,'sine',.4,.5]};
+function lead(c){var P=CP[c.name];if(!P)return 0;var d=c.dur||P[2];return c.name==='riser'?d:c.name==='whoosh'?d*.62:0}
+function playCue(c,delay){
+  var P=CP[c.name];if(!P||!actx)return;var d=c.dur||P[2],t=actx.currentTime+Math.max(0,delay),o=actx.createOscillator(),g=actx.createGain();
+  o.type=P[1];o.frequency.setValueAtTime(P[0],t);
+  if(c.name==='whoosh')o.frequency.exponentialRampToValueAtTime(P[0]*.3,t+d);
+  if(c.name==='riser')o.frequency.exponentialRampToValueAtTime(P[0]*6,t+d);
+  g.gain.setValueAtTime(P[3]*(c.gain==null?1:c.gain),t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.05)}
+function schedule(from,to,now){
+  if(!actx||!$('snd').checked)return;
+  (EXPO.__cues||[]).forEach(function(c){var s=c.t-lead(c);if(s>from&&s<=to)playCue(c,s-now)})}
+function tick(ts){if(!playing)return;var dt=(ts-last)/1000;last=ts;var n=cur+dt;if(n>=dur){n=dur;playing=false;$('play').textContent='▶ Play'}
+  schedule(schedTo,Math.min(dur,n+.12),n);schedTo=Math.max(schedTo,Math.min(dur,n+.12));
+  seek(n);if(playing)raf=requestAnimationFrame(tick)}
 $('load').onclick=load;$('fmt').onchange=load;$('pers').onchange=load;
-$('play').onclick=function(){if(!tl)return;if(playing){playing=false;$('play').textContent='▶ Play';return}if(cur>=dur)seek(0);playing=true;$('play').textContent='❚❚ Pausa';last=performance.now();raf=requestAnimationFrame(tick)};
+$('play').onclick=function(){if(!tl)return;if(playing){playing=false;$('play').textContent='▶ Play';return}if(cur>=dur)seek(0);if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();schedTo=cur;playing=true;$('play').textContent='❚❚ Pausa';last=performance.now();raf=requestAnimationFrame(tick)};
 $('prev').onclick=function(){playing=false;seek(cur-1/FPS)};$('next').onclick=function(){playing=false;seek(cur+1/FPS)};
 $('scrub').oninput=function(){playing=false;seek(+this.value)};
 $('save').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('code').value],{type:'text/javascript'}));a.download='timeline.js';a.click()};

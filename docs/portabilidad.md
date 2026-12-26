@@ -17,3 +17,14 @@ Todo lo nuevo es aditivo: ningún archivo existente cambió salvo un puntero al 
 - Una sola corrida por agente: no mide consistencia entre corridas.
 - `smoke_test.py`: no se corrió porque no se tocó el kit, las plantillas ni el validador.
 - El storyboard se dio por aprobado en el encargo; no se probó que cada agente se detenga a pedirlo.
+
+## Chat con fotos y sonido (2026-12-26)
+
+| Camino | Prueba | Resultado |
+|---|---|---|
+| Visor con preview de audio (`dist/motion-studio-visor.html`) | Chromium headless con `AudioContext` sustituido por un contador: ejemplo `blank` (1 `whoosh`), Play 2,5 s; después con «Sonido» apagado | 1 oscilador programado con el sonido encendido, 0 apagado, sin errores de página. **No se oyó nada**: no prueba el timbre, solo que las cues del timeline llegan al visor y se programan |
+| `dist/motion-studio-chat.md` con secciones «Imágenes del usuario», «Sonido» y «Lo que un chat sin ejecución no puede hacer» | Regenerado con `build.py` | Sin probar con un modelo: falta una corrida en ChatGPT web, Gemini web y claude.ai con una imagen adjunta real |
+
+## No probado (añadido)
+- Que un LLM de chat reduzca una imagen a ≤ 800 px antes de incrustarla: la regla está en el prompt, no se comprobó que la cumplan.
+- El preview de audio en un navegador con salida de sonido real (Safari exige gesto del usuario; el botón Play lo da, pero no se midió).
