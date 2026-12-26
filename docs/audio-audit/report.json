@@ -1,0 +1,101 @@
+{
+ "hit": {
+  "peak_dBFS": -3.0,
+  "rms_dBFS": -24.3,
+  "dur_s": 0.37,
+  "clipped_samples": 0,
+  "start_edge_dBFS": -59.7,
+  "end_edge_dBFS": -59.9,
+  "peak_offset_s": -0.0,
+  "master_peak_dBFS": -3.9,
+  "gap_floor_dBFS": -180.0
+ },
+ "thud": {
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -29.6,
+  "dur_s": 0.11,
+  "clipped_samples": 0,
+  "start_edge_dBFS": -57.4,
+  "end_edge_dBFS": -59.9,
+  "peak_offset_s": -0.0,
+  "master_peak_dBFS": -5.1,
+  "gap_floor_dBFS": -180.0
+ },
+ "tick": {
+  "peak_dBFS": -10.0,
+  "rms_dBFS": -48.6,
+  "dur_s": 0.01,
+  "clipped_samples": 0,
+  "start_edge_dBFS": -42.9,
+  "end_edge_dBFS": -59.9,
+  "peak_offset_s": -0.0,
+  "master_peak_dBFS": -10.9,
+  "gap_floor_dBFS": -180.0
+ },
+ "step": {
+  "peak_dBFS": -7.3,
+  "rms_dBFS": -40.4,
+  "dur_s": 0.03,
+  "clipped_samples": 0,
+  "start_edge_dBFS": -55.3,
+  "end_edge_dBFS": -59.9,
+  "peak_offset_s": 0.0,
+  "master_peak_dBFS": -8.3,
+  "gap_floor_dBFS": -180.0
+ },
+ "pop": {
+  "peak_dBFS": -5.7,
+  "rms_dBFS": -36.7,
+  "dur_s": 0.05,
+  "clipped_samples": 0,
+  "start_edge_dBFS": -55.7,
+  "end_edge_dBFS": -59.9,
+  "peak_offset_s": 0.001,
+  "master_peak_dBFS": -6.6,
+  "gap_floor_dBFS": -180.0
+ },
+ "shimmer": {
+  "peak_dBFS": -6.5,
+  "rms_dBFS": -32.7,
+  "dur_s": 0.91,
+  "clipped_samples": 0,
+  "start_edge_dBFS": -59.4,
+  "end_edge_dBFS": -57.2,
+  "peak_offset_s": 0.0,
+  "master_peak_dBFS": -7.4,
+  "gap_floor_dBFS": -53.4
+ },
+ "whoosh": {
+  "peak_dBFS": -5.2,
+  "rms_dBFS": -26.9,
+  "dur_s": 0.48,
+  "clipped_samples": 0,
+  "start_edge_dBFS": -59.9,
+  "end_edge_dBFS": -59.9,
+  "peak_offset_s": -0.0,
+  "master_peak_dBFS": -6.2,
+  "gap_floor_dBFS": -60.2
+ },
+ "riser": {
+  "peak_dBFS": -3.1,
+  "rms_dBFS": -22.9,
+  "dur_s": 0.73,
+  "clipped_samples": 0,
+  "start_edge_dBFS": -59.9,
+  "end_edge_dBFS": -55.0,
+  "peak_offset_s": -0.016,
+  "master_peak_dBFS": -3.9,
+  "gap_floor_dBFS": -180.0
+ },
+ "sub": {
+  "peak_dBFS": -3.0,
+  "rms_dBFS": -9.5,
+  "dur_s": 1.4,
+  "clipped_samples": 0,
+  "start_edge_dBFS": -59.9,
+  "end_edge_dBFS": -57.1,
+  "peak_offset_s": 0.0,
+  "master_peak_dBFS": -3.9,
+  "gap_floor_dBFS": -180.0
+ }
+}

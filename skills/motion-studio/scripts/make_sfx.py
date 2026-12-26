@@ -69,7 +69,8 @@ def whoosh(o):
     up = o.get("dir", "up") == "up"
     x = swept_band(noise(n, 3), 350 if up else 4500, 4500 if up else 350, 1.0)
     shape = np.sin(np.pi * (np.arange(n) / n) ** 1.6) ** 2            # swell, peak ~60% of the way
-    return x * shape * 0.9 / (np.abs(x).max() + 1e-9), d * 0.62     # peak offset from start
+    y = x * shape * 0.9 / (np.abs(x).max() + 1e-9)
+    return y, int(np.abs(y).argmax()) / SR                          # peak offset measured on the signal (a guessed 0.62*d was ~70 ms off)
 
 
 def pop(o):
@@ -97,7 +98,8 @@ def riser(o):
 
 def sub(o):
     d = o.get("dur", 1.4); t = t_axis(d)
-    return np.sin(2 * np.pi * 48 * t) * np.sin(np.pi * np.minimum(1, t / d)) ** 0.7 * 0.9, d * 0.3
+    y = np.sin(2 * np.pi * 48 * t) * np.sin(np.pi * np.minimum(1, t / d)) ** 0.7 * 0.9
+    return y, int(np.abs(y).argmax()) / SR                          # measured: the swell peaks mid-way, not at 0.3*d (was 280 ms late)
 
 
 def shimmer(o):
@@ -134,11 +136,24 @@ def load_library():
 _decoded = {}
 
 
+def edge_fade(x, fin=0.0007, fout=0.010):
+    """Fundido coseno de 0,7 ms al entrar y 10 ms al salir: una muestra recortada en seco deja un clic (lo midió audit_sfx.py en
+    `thud` y `tick`). Es más corto que cualquier ataque audible, así que el carácter no cambia; lo que ya nace o muere en cero no se toca."""
+    x = x.copy()
+    a, b = min(len(x), int(fin * SR)), min(len(x), int(fout * SR))
+    if a > 1:
+        x[:a] *= 0.5 - 0.5 * np.cos(np.pi * np.arange(a) / a)
+    if b > 1:
+        x[-b:] *= 0.5 + 0.5 * np.cos(np.pi * np.arange(b) / b)
+    return x
+
+
 def decode(path):
     if path not in _decoded:
         raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"],
                              capture_output=True, check=True).stdout
         x = np.frombuffer(raw, dtype=np.int16).astype(float) / 32768
+        x = edge_fade(x)
         _decoded[path] = x * (0.9 / (np.abs(x).max() + 1e-9))      # todas al mismo pico; el balance lo dan gain_db y la señal
     return _decoded[path]
 

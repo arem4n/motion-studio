@@ -1,0 +1,12 @@
+# se regenera con new_project.py; solo timeline.js, el MP4 de escucha, el informe y la revisión se versionan
+node_modules/
+package.json
+package-lock.json
+fonts/
+fonts.css
+lib/
+vendor/
+tokens.js
+scene.html
+audit.wav
+!audit.mp4
