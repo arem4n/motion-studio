@@ -22,7 +22,7 @@ Sigue `SKILL.md` tal cual. Dos pasos mencionan herramientas de Claude Code; en o
 3. Abre `dist/motion-studio-visor.html`, pega el bloque, **Cargar**. Se ve en 9:16, 16:9, 1:1 o 4:5; ◀ ▶ avanza cuadro a cuadro.
 4. Si algo falla, el visor muestra el error: pégaselo al LLM.
 5. Para MP4 con sonido y validación: copia ese `timeline.js` a un proyecto (`new_project.py`) y usa `validate.py` + `render.py` en una máquina con Python.
-   Si la pieza lleva imágenes incrustadas como data URI (`MG.image` con `src: "data:…"`), guarda cada original en `assets/` con el nombre que dice el comentario sobre esa línea y cambia el `src` por la ruta (`sed -i 's#src: "data:[^"]*"#src: "assets/logo-cliente.png"#' timeline.js` si hay una sola imagen). Ahí también sí funcionan `measure_palette.py` sobre la foto y el audio real.
+   Si la pieza usa imágenes (`src: (window.ASSETS || {})['logo.png'] || 'assets/logo.png'`), guarda cada original en `assets/` con ese nombre: el mismo código funciona en el render. Ahí también sí corren `measure_palette.py` sobre la foto y el audio real.
 6. El visor reproduce las `MG.cue` con timbres sintéticos aproximados (interruptor «Sonido»): sirve para sentir el ritmo, no para juzgar el sonido final, que usa muestras CC0 y master a −14 LUFS.
 
 Límites del modo chat (dichos sin adornos): no hay validador (el LLM no puede medir contraste, zonas seguras ni lectura), ni sonido, ni exportación; y las fuentes son las del sistema. El LLM debe seguir las reglas de determinismo del chat-prompt: si no las cumple, el visor puede verse bien pero el render fallar.

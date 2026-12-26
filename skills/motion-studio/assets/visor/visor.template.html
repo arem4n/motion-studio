@@ -22,7 +22,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}#t{font-variant-numeric:tab
 <textarea id="code" spellcheck="false"></textarea>
 <div id="row"><button class="main" id="load">Cargar ▶</button>
 <select id="fmt"><option value="1080x1920">9:16 · 1080×1920</option><option value="1920x1080">16:9 · 1920×1080</option><option value="1080x1080">1:1 · 1080×1080</option><option value="1080x1350">4:5 · 1080×1350</option></select>
-<select id="pers"></select><button id="save">Guardar .js</button></div>
+<select id="pers"></select><button id="save">Guardar .js</button><label class="main" style="cursor:pointer;padding:6px 10px;border:1px solid var(--mut);border-radius:6px;font-size:13px">Imágenes…<input type="file" id="imgs" accept="image/*" multiple style="display:none"></label></div>
 </div>
 <div id="stage"><div id="host"></div></div>
 <div id="bar"><input id="scrub" type="range" min="0" max="1" step="0.001" value="0">
@@ -76,6 +76,9 @@ function schedule(from,to,now){
 function tick(ts){if(!playing)return;var dt=(ts-last)/1000;last=ts;var n=cur+dt;if(n>=dur){n=dur;playing=false;$('play').textContent='▶ Play'}
   schedule(schedTo,Math.min(dur,n+.12),n);schedTo=Math.max(schedTo,Math.min(dur,n+.12));
   seek(n);if(playing)raf=requestAnimationFrame(tick)}
+window.ASSETS=window.ASSETS||{};
+$('imgs').onchange=function(){var fs=[].slice.call(this.files),n=0;if(!fs.length)return;
+  fs.forEach(function(f){var r=new FileReader();r.onload=function(){window.ASSETS[f.name]=r.result;if(++n===fs.length){load();$('msg').textContent+=' · imágenes: '+Object.keys(window.ASSETS).join(', ')}};r.readAsDataURL(f)})};
 $('load').onclick=load;$('fmt').onchange=load;$('pers').onchange=load;
 $('play').onclick=function(){if(!tl)return;if(playing){playing=false;$('play').textContent='▶ Play';return}if(cur>=dur)seek(0);if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();schedTo=cur;playing=true;$('play').textContent='❚❚ Pausa';last=performance.now();raf=requestAnimationFrame(tick)};
 $('prev').onclick=function(){playing=false;seek(cur-1/FPS)};$('next').onclick=function(){playing=false;seek(cur+1/FPS)};

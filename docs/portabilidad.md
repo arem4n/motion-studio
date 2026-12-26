@@ -23,8 +23,9 @@ Todo lo nuevo es aditivo: ningún archivo existente cambió salvo un puntero al 
 | Camino | Prueba | Resultado |
 |---|---|---|
 | Visor con preview de audio (`dist/motion-studio-visor.html`) | Chromium headless con `AudioContext` sustituido por un contador: ejemplo `blank` (1 `whoosh`), Play 2,5 s; después con «Sonido» apagado | 1 oscilador programado con el sonido encendido, 0 apagado, sin errores de página. **No se oyó nada**: no prueba el timbre, solo que las cues del timeline llegan al visor y se programan |
-| `dist/motion-studio-chat.md` con secciones «Imágenes del usuario», «Sonido» y «Lo que un chat sin ejecución no puede hacer» | Regenerado con `build.py` | Sin probar con un modelo: falta una corrida en ChatGPT web, Gemini web y claude.ai con una imagen adjunta real |
+| Chat puro simulado: `claude -p --tools ""` con `motion-studio-chat.md` como único contexto (sin herramientas, sin skill), 3 encargos | Lower third 16:9; reel 9:16 con logo (2 versiones); el código devuelto se pegó en el visor (Chromium) | Los 3 cargan sin errores (3,42 s / 8,00 s / 8,00 s) y se ven bien. **Hallazgo:** la 1.ª versión pedía incrustar la imagen como data URI y el modelo **la corrompió al re-teclear el base64** (difería desde el carácter 1068 de 2170; imagen cortada). Se cambió el diseño: el LLM nombra el archivo (`(window.ASSETS||{})['logo.png'] \|\| 'assets/logo.png'`) y el visor lo carga con «Imágenes…». Repetido: logo íntegro, sin data URI en el código |
+| Los mismos web (ChatGPT, Gemini web, claude.ai) | Sin acceso a esas interfaces | **Sin probar.** El prompt va por texto plano (26 KB, ~6 k tokens) y el visor es un HTML local, así que no depende de la interfaz, pero la calidad del código que devuelva cada modelo no está medida |
 
 ## No probado (añadido)
-- Que un LLM de chat reduzca una imagen a ≤ 800 px antes de incrustarla: la regla está en el prompt, no se comprobó que la cumplan.
+- Una sola corrida por encargo y un solo modelo (el de Claude Code): no mide consistencia ni a ChatGPT/Gemini.
 - El preview de audio en un navegador con salida de sonido real (Safari exige gesto del usuario; el botón Play lo da, pero no se midió).

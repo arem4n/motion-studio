@@ -44,7 +44,7 @@ Tras cambiar el kit, una plantilla o el validador: `$PY -I skills/motion-studio/
 |---|---|
 | Claude Code, Gemini CLI / Antigravity (`install.py --target antigravity`), Codex CLI (`install.py --target codex`) | Todo: `measure_palette.py` sobre la foto, `MG.image`, audio real en el MP4 |
 | claude.ai con skills | Subir `dist/motion-studio.skill` |
-| Chat puro (ChatGPT, Gemini web, claude.ai sin código): `dist/motion-studio-chat.md` + `dist/motion-studio-visor.html` | Fotos: sí, como data URI (≤ 800 px, < ~120 KB). Audio: se diseña con `MG.cue` y el visor lo previsualiza con timbres sintéticos aproximados. **MP4: no**, se renderiza en una máquina con Python. Voz, subtítulos y música de archivo: solo con ejecución (`references/agentes.md`) |
+| Chat puro (ChatGPT, Gemini web, claude.ai sin código): `dist/motion-studio-chat.md` + `dist/motion-studio-visor.html` | Fotos: sí; en el visor se cargan con el botón «Imágenes…» y el LLM las nombra, sin copiar sus bytes. Audio: se diseña con `MG.cue` y el visor lo previsualiza con timbres sintéticos aproximados. **MP4: no**, se renderiza en una máquina con Python. Voz, subtítulos y música de archivo: solo con ejecución (`references/agentes.md`) |
 
 ## Estado y límites
 - Sonido: la parte medible está auditada (`skills/motion-studio/scripts/audit_sfx.py`, informe en `docs/audio-audit/`; 2026-12-26: 0 FAIL, tras corregir clics en `thud` y `tick` y el desfase del pico en `whoosh` y `sub`). **Ninguna persona lo ha escuchado todavía**: la revisión humana está en `docs/audio-audit/review.md`.

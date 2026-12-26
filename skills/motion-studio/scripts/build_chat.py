@@ -32,11 +32,15 @@ La persona lo pega en el visor (`motion-studio-visor.html`) y lo ve moverse. Tú
 - `build(MG,T,S,tl)` agrega todo a `tl` (pausada) y **devuelve la duración total**.
 
 ## Imágenes del usuario
-- Si la persona adjunta una imagen (logo, foto, captura, producto), úsala con `MG.image(sc, { src: "data:image/png;base64,…", x, y, w, h, fit: 'contain'|'cover', radius })` (`x,y,w,h` son obligatorios).
-- **Antes de incrustarla** debe estar reducida a 800 px de lado como máximo y comprimida a menos de ~120 KB en base64: las data URI enormes revientan el contexto. Si llega pesada, pide a la persona que la comprima; mostrarla pequeña en pantalla no necesita más píxeles.
-- Justo encima de cada `MG.image`, un comentario con el nombre original: `// assets/logo-cliente.png → al renderizar, cambia src por esta ruta`.
+- **Nunca copies ni escribas los bytes de una imagen** (base64, data URI): los modelos los corrompen al reescribirlos y la imagen sale rota. Referénciala **por el nombre del archivo** que la persona adjuntó (o uno que tú le pidas, p. ej. `logo.png`):
+```js
+// logo.png: en el visor, botón «Imágenes…» y elige ese archivo; para el MP4, guárdalo en assets/logo.png
+var logo = MG.image(sc, { src: (window.ASSETS || {})['logo.png'] || 'assets/logo.png', x: cx - 150 * u, y: 200 * u, w: 300 * u, h: 300 * u, fit: 'contain' });
+```
+  (`x,y,w,h` son obligatorios; `fit: 'contain'` para logos, `'cover'` para fotos de fondo.) Esa misma línea funciona en el visor y en `render.py`.
+- Al entregar, di qué archivos debe cargar la persona con «Imágenes…» (nombre exacto y para qué sirve cada uno).
 - La paleta (fondo, tinta, acento) la sacas **mirando** la imagen, en hex y con margen declarado (`acento ~#E33F2E, verificar con medición`). Nunca inventes un hex que no hayas visto; si no puedes ver la imagen, pregunta por los colores.
-- Para el MP4: la persona guarda el original en `assets/` con ese nombre y cambia el `src` por la ruta (la medición exacta de la paleta la hace `measure_palette.py`, que solo corre en una máquina con Python).
+- La medición exacta de la paleta la hace `measure_palette.py`, que solo corre en una máquina con Python.
 
 ## Sonido
 - Diseña el sonido igual que en el flujo completo: **una `MG.cue` por cada golpe visual**, en el mismo segundo.
