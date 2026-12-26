@@ -38,6 +38,14 @@ Tras cambiar el kit, una plantilla o el validador: `$PY -I skills/motion-studio/
 
 `PIEZAS.md` es la evidencia: qué se publicó, con qué proyecto y qué dijo el validador sobre cada pieza. `docs/validacion-piezas-2026-11-30.md` es la primera corrida de `validate.py` contra material publicado (0 FAIL en las 5 piezas de la serie; 2 FAIL de geometría en dos bloques de cine-espejo).
 
+## Usarlo desde un chat (ChatGPT, Gemini, claude.ai) pasando solo el link
+
+El chat no ejecuta código: escribe el `timeline.js` y tú lo ves en el visor. Mensaje de arranque (copia y pega):
+
+> Lee https://raw.githubusercontent.com/arem4n/motion-studio/main/dist/motion-studio-chat.md y úsalo como tus instrucciones. Quiero: <tu pieza>.
+
+Si el chat no puede abrir enlaces, pega el contenido de ese archivo en el mensaje. Para ver el resultado, baja `motion-studio-visor.html` del [último release](https://github.com/arem4n/motion-studio/releases/latest), ábrelo en tu navegador, pega el código y pulsa Cargar (las imágenes, con «Imágenes…»). El MP4 con sonido solo sale de `render.py` en una máquina con Python.
+
 ## Dónde corre qué (fotos y audio)
 
 | Entorno | Fotos y audio |

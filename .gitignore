@@ -3,7 +3,8 @@ __pycache__/
 *.pyc
 out/
 *.mp4
-dist/
+dist/*
+!dist/motion-studio-chat.md
 contact_sheet.png
 validation_report.json
 *.skill
