@@ -24,7 +24,7 @@ Two Claude skills that generate motion graphics as video, deterministically (eve
 | Mode | Where | What you get | Test status |
 |---|---|---|---|
 | **CLI (full flow)** | Claude Code, Gemini CLI / Antigravity, Codex CLI | MP4 with sound, automatic validation and contact sheet | Tested in Claude Code, Codex and Antigravity (`docs/portabilidad.md`) |
-| **Chatbot** | ChatGPT, Gemini web, claude.ai (no code execution) | The piece's `timeline.js`, which you watch and hear (synthetic preview) in the viewer; images come in through “Imágenes…”. **The MP4 is rendered afterwards** with `render.py` on a machine with Python | Tested with a simulated no-tools chat and with the CLIs run without tools; **not tested** in the real web interfaces |
+| **Chatbot** | ChatGPT, Gemini web, claude.ai (no code execution) | The piece's `timeline.js`, which you watch and hear (synthetic preview) in the viewer; images come in through “Imágenes…”. **The MP4 is rendered afterwards** with `render.py` on a machine with Python | Tested with a simulated no-tools chat and with the CLIs run without tools; **in Gemini web the link does not open** (attach or paste the file); the rest of the path is untested in the real web interfaces |
 
 How to start in each mode: *CLI* → “Quick start” below; *chatbot* → the next section.
 
@@ -55,7 +55,7 @@ The chat cannot run code: it writes the `timeline.js` and you watch it in the vi
 
 > Read https://raw.githubusercontent.com/arem4n/motion-studio/main/dist/motion-studio-chat.md and use it as your instructions. I want: <your piece>.
 
-If the chat cannot open links, paste that file's contents into the message. To see the result, download `motion-studio-visor.html` from the [latest release](https://github.com/arem4n/motion-studio/releases/latest), open it in your browser, paste the code and press Cargar (images via “Imágenes…”). The MP4 with sound only comes from `render.py` on a machine with Python.
+**Gemini web could not open that link** (tested 2026-12-26: “URL_FETCH_STATUS_NOT_IN_SEARCH_INDEX”): in Gemini, and in any chat that will not open it, **attach `motion-studio-chat.md` as a file** (download it from the [release](https://github.com/arem4n/motion-studio/releases/latest)) or paste its contents (26 KB) into the first message. To see the result, download `motion-studio-visor.html` from the [latest release](https://github.com/arem4n/motion-studio/releases/latest), open it in your browser, paste the code and press Cargar (images via “Imágenes…”). The MP4 with sound only comes from `render.py` on a machine with Python.
 
 ## What runs where (photos and audio)
 

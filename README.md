@@ -22,7 +22,7 @@ Dos skills de Claude para generar motion graphics en video de forma determinista
 | Modo | Dónde | Qué obtienes | Estado de la prueba |
 |---|---|---|---|
 | **CLI (flujo completo)** | Claude Code, Gemini CLI / Antigravity, Codex CLI | MP4 con sonido, validación automática y hoja de contactos | Probado en Claude Code, Codex y Antigravity (`docs/portabilidad.md`) |
-| **Chatbot** | ChatGPT, Gemini web, claude.ai (sin ejecución de código) | El `timeline.js` de la pieza, que ves y oyes (preview sintético) en el visor; las imágenes entran con «Imágenes…». **El MP4 se renderiza después** con `render.py` en una máquina con Python | Probado con un chat simulado sin herramientas y con los CLI sin herramientas; **sin probar** en las interfaces web reales |
+| **Chatbot** | ChatGPT, Gemini web, claude.ai (sin ejecución de código) | El `timeline.js` de la pieza, que ves y oyes (preview sintético) en el visor; las imágenes entran con «Imágenes…». **El MP4 se renderiza después** con `render.py` en una máquina con Python | Probado con un chat simulado sin herramientas y con los CLI sin herramientas; **en Gemini web el enlace no abre** (hay que adjuntar o pegar el archivo); el resto de la ruta, sin probar en las interfaces web reales |
 
 Cómo empezar en cada modo: *CLI* → «Uso rápido» más abajo; *chatbot* → la sección siguiente.
 
@@ -53,7 +53,7 @@ El chat no ejecuta código: escribe el `timeline.js` y tú lo ves en el visor. M
 
 > Lee https://raw.githubusercontent.com/arem4n/motion-studio/main/dist/motion-studio-chat.md y úsalo como tus instrucciones. Quiero: <tu pieza>.
 
-Si el chat no puede abrir enlaces, pega el contenido de ese archivo en el mensaje. Para ver el resultado, baja `motion-studio-visor.html` del [último release](https://github.com/arem4n/motion-studio/releases/latest), ábrelo en tu navegador, pega el código y pulsa Cargar (las imágenes, con «Imágenes…»). El MP4 con sonido solo sale de `render.py` en una máquina con Python.
+**Gemini web no pudo abrir ese enlace** (probado el 2026-12-26: «URL_FETCH_STATUS_NOT_IN_SEARCH_INDEX»): en Gemini, y en cualquier chat que no lo abra, **adjunta `motion-studio-chat.md` como archivo** (bájalo del [release](https://github.com/arem4n/motion-studio/releases/latest)) o pega su contenido (26 KB) en el primer mensaje. Para ver el resultado, baja `motion-studio-visor.html` del [último release](https://github.com/arem4n/motion-studio/releases/latest), ábrelo en tu navegador, pega el código y pulsa Cargar (las imágenes, con «Imágenes…»). El MP4 con sonido solo sale de `render.py` en una máquina con Python.
 
 ## Dónde corre qué (fotos y audio)
 
