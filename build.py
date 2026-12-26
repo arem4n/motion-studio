@@ -36,6 +36,11 @@ def extras():
     import subprocess
     for s in ("build_visor.py", "build_chat.py"):
         subprocess.run([sys.executable, str(ROOT / "skills" / "motion-studio" / "scripts" / s)], check=True)
+    # GitHub Pages (carpeta docs/): el visor se abre desde una URL y el prompt de chat se puede leer por URL
+    import shutil
+    (ROOT / "docs" / ".nojekyll").touch()
+    shutil.copy(ROOT / "dist" / "motion-studio-visor.html", ROOT / "docs" / "index.html")
+    shutil.copy(ROOT / "dist" / "motion-studio-chat.md", ROOT / "docs" / "motion-studio-chat.md")
 
 
 if __name__ == "__main__":

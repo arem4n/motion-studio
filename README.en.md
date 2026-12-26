@@ -49,13 +49,17 @@ After changing the kit, a template or the validator: `$PY -I skills/motion-studi
 
 `PIEZAS.md` is the evidence: what was published, with which project, and what the validator said about each piece. `docs/validacion-piezas-2026-11-30.md` is the first `validate.py` run against published material (0 FAIL on the 5 pieces of the series; 2 geometry FAILs in two blocks of cine-espejo).
 
-## Using it from a chat (ChatGPT, Gemini, claude.ai) with just the link
+## Using it from a chat (ChatGPT, Gemini, claude.ai)
 
-The chat cannot run code: it writes the `timeline.js` and you watch it in the viewer. Starter message (copy and paste):
+The chat cannot run code: it writes the `timeline.js` and you watch it **in the browser, with nothing to install**, in the published viewer:
 
-> Read https://raw.githubusercontent.com/arem4n/motion-studio/main/dist/motion-studio-chat.md and use it as your instructions. I want: <your piece>.
+**▶ Viewer: <https://arem4n.github.io/motion-studio/>** (paste the chat's code and press Cargar; images via “Imágenes…”; includes a sound preview).
 
-**Gemini web could not open that link** (tested 2026-12-26: “URL_FETCH_STATUS_NOT_IN_SEARCH_INDEX”): in Gemini, and in any chat that will not open it, **attach `motion-studio-chat.md` as a file** (download it from the [release](https://github.com/arem4n/motion-studio/releases/latest)) or paste its contents (26 KB) into the first message. To see the result, download `motion-studio-visor.html` from the [latest release](https://github.com/arem4n/motion-studio/releases/latest), open it in your browser, paste the code and press Cargar (images via “Imágenes…”). The MP4 with sound only comes from `render.py` on a machine with Python.
+Starter message for the chat (copy and paste):
+
+> Read https://arem4n.github.io/motion-studio/motion-studio-chat.md and use it as your instructions. I want: <your piece>.
+
+Gemini web **could not open** the `raw.githubusercontent.com` link (tested 2026-12-26: “URL_FETCH_STATUS_NOT_IN_SEARCH_INDEX”); the GitHub Pages link above **has not been tested yet** in any chat. If your chat will not open it, **attach `motion-studio-chat.md` as a file** (it is in the [release](https://github.com/arem4n/motion-studio/releases/latest)) or paste its contents (26 KB) into the first message. The MP4 with sound only comes from `render.py` on a machine with Python.
 
 ## What runs where (photos and audio)
 

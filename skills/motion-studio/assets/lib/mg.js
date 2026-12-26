@@ -642,7 +642,7 @@
   };
 
   /** Mark an element that must never leave the frame (validate.py fails any sampled frame where it does). mode 'whole' = no part may be cut. */
-  api.inFrame = function (node, mode) { node.dataset.inFrame = mode || 'center'; return node; };
+  api.inFrame = function (node, mode) { (node && node.el && !(node instanceof Element) ? node.el : node).dataset.inFrame = mode || 'center'; return node; };   // acepta el elemento o lo que devuelve MG.text/MG.box ({el})
   // timing from the voice: MG.at('Acuicultura') -> seconds. Accent/case/punctuation-insensitive; throws instead of guessing.
   function norm(w) { return String(w).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
   api.at = function (word, n) {

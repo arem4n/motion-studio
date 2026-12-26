@@ -47,13 +47,17 @@ Tras cambiar el kit, una plantilla o el validador: `$PY -I skills/motion-studio/
 
 `PIEZAS.md` es la evidencia: qué se publicó, con qué proyecto y qué dijo el validador sobre cada pieza. `docs/validacion-piezas-2026-11-30.md` es la primera corrida de `validate.py` contra material publicado (0 FAIL en las 5 piezas de la serie; 2 FAIL de geometría en dos bloques de cine-espejo).
 
-## Usarlo desde un chat (ChatGPT, Gemini, claude.ai) pasando solo el link
+## Usarlo desde un chat (ChatGPT, Gemini, claude.ai)
 
-El chat no ejecuta código: escribe el `timeline.js` y tú lo ves en el visor. Mensaje de arranque (copia y pega):
+El chat no ejecuta código: escribe el `timeline.js` y tú lo ves **en el navegador, sin instalar nada**, en el visor publicado:
 
-> Lee https://raw.githubusercontent.com/arem4n/motion-studio/main/dist/motion-studio-chat.md y úsalo como tus instrucciones. Quiero: <tu pieza>.
+**▶ Visor: <https://arem4n.github.io/motion-studio/>** (pega el código del chat y pulsa Cargar; las imágenes, con «Imágenes…»; incluye preview de sonido).
 
-**Gemini web no pudo abrir ese enlace** (probado el 2026-12-26: «URL_FETCH_STATUS_NOT_IN_SEARCH_INDEX»): en Gemini, y en cualquier chat que no lo abra, **adjunta `motion-studio-chat.md` como archivo** (bájalo del [release](https://github.com/arem4n/motion-studio/releases/latest)) o pega su contenido (26 KB) en el primer mensaje. Para ver el resultado, baja `motion-studio-visor.html` del [último release](https://github.com/arem4n/motion-studio/releases/latest), ábrelo en tu navegador, pega el código y pulsa Cargar (las imágenes, con «Imágenes…»). El MP4 con sonido solo sale de `render.py` en una máquina con Python.
+Mensaje de arranque para el chat (copia y pega):
+
+> Lee https://arem4n.github.io/motion-studio/motion-studio-chat.md y úsalo como tus instrucciones. Quiero: <tu pieza>.
+
+Gemini web **no pudo abrir** el enlace `raw.githubusercontent.com` (probado el 2026-12-26: «URL_FETCH_STATUS_NOT_IN_SEARCH_INDEX»); el enlace de GitHub Pages de arriba **no se ha probado todavía** en ningún chat. Si tu chat no lo abre, **adjunta `motion-studio-chat.md` como archivo** (está en el [release](https://github.com/arem4n/motion-studio/releases/latest)) o pega su contenido (26 KB) en el primer mensaje. El MP4 con sonido solo sale de `render.py` en una máquina con Python.
 
 ## Dónde corre qué (fotos y audio)
 
