@@ -1,0 +1,5 @@
+# vitrina/ se regenera con new_project.py (kinetic, 1080x1920, premium, bebas-neue:400,inter:700,800); solo se versiona su timeline.js
+vitrina/*
+!vitrina/timeline.js
+vitrina.mp4
+!vitrina-web.mp4

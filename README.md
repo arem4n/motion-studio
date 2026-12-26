@@ -1,4 +1,10 @@
+[English](README.en.md) | [Español](README.md)
+
 # motion-studio
+
+<video src="docs/demo/vitrina-web.mp4" autoplay muted loop playsinline width="280"></video>
+
+*Pieza de vitrina hecha con la propia skill (plantilla `kinetic`, 9:16): `docs/demo/vitrina/timeline.js`. Validada sin FAIL ni WARN (`docs/demo/hoja.png`).*
 
 Dos skills de Claude para generar motion graphics en video de forma determinista (cada fotograma es función pura del tiempo: GSAP + Chromium + ffmpeg).
 
@@ -26,15 +32,24 @@ Validaciones (`validate.py`: 15 corren siempre sobre una escena 2D y el resto so
 
 Qué mide cada check, con qué umbral y qué NO garantiza: `skills/motion-studio/references/checks.md`.
 
-Tras cambiar el kit, una plantilla o el validador: `$PY -I skills/motion-studio/scripts/smoke_test.py` (`--matrix` para personalidades y formatos) y luego `python3 build.py`.
+Tras cambiar el kit, una plantilla o el validador: `$PY -I skills/motion-studio/scripts/smoke_test.py` (`--matrix` para personalidades y formatos) y luego `python3 build.py`. Si cambia el kit, una plantilla o el validador, re-renderiza la vitrina (`docs/demo/`) y vuelve a correr `validate.py` sobre ella: la demo no puede mostrar nada que el validador marcaría como FAIL. Si cambia `assets/sfx/` o `make_sfx.py`: `$PY -I skills/motion-studio/scripts/audit_sfx.py`.
 
 `docs/` guarda mediciones y material que **no** se empaqueta en el `.skill` (datos de esta máquina y de piezas concretas).
 
 `PIEZAS.md` es la evidencia: qué se publicó, con qué proyecto y qué dijo el validador sobre cada pieza. `docs/validacion-piezas-2026-11-30.md` es la primera corrida de `validate.py` contra material publicado (0 FAIL en las 5 piezas de la serie; 2 FAIL de geometría en dos bloques de cine-espejo).
 
+## Dónde corre qué (fotos y audio)
+
+| Entorno | Fotos y audio |
+|---|---|
+| Claude Code, Gemini CLI / Antigravity (`install.py --target antigravity`), Codex CLI (`install.py --target codex`) | Todo: `measure_palette.py` sobre la foto, `MG.image`, audio real en el MP4 |
+| claude.ai con skills | Subir `dist/motion-studio.skill` |
+| Chat puro (ChatGPT, Gemini web, claude.ai sin código): `dist/motion-studio-chat.md` + `dist/motion-studio-visor.html` | Fotos: sí, como data URI (≤ 800 px, < ~120 KB). Audio: se diseña con `MG.cue` y el visor lo previsualiza con timbres sintéticos aproximados. **MP4: no**, se renderiza en una máquina con Python. Voz, subtítulos y música de archivo: solo con ejecución (`references/agentes.md`) |
+
 ## Estado y límites
-- El sonido (muestras CC0 y síntesis) no ha sido auditado por una persona.
-- No hay evaluación comparativa formal ni descripción optimizada para activación automática.
+- Sonido: la parte medible está auditada (`skills/motion-studio/scripts/audit_sfx.py`, informe en `docs/audio-audit/`; 2026-12-26: 0 FAIL, tras corregir clics en `thud` y `tick` y el desfase del pico en `whoosh` y `sub`). **Ninguna persona lo ha escuchado todavía**: la revisión humana está en `docs/audio-audit/review.md`.
+- Activación automática: el `description` se reescribió con gatillos coloquiales y en inglés, y la batería de 30 prompts está en `docs/eval-activacion.md`, **sin correr**: la meta (≥ 90 % en positivos, 0 en distractores) no está medida.
+- No hay evaluación comparativa formal (motion-studio contra Remotion a mano, con rúbrica ciega); el diseño está pendiente.
 - No exporta a HyperFrames (ver `skills/motion-studio/references/engine.md`).
 - Remotion es opcional (clips, voz con subtítulos, varias escenas): `references/router.md`, `remotion.md`, `subtitulos.md`. Su licencia depende del tamaño de la empresa.
 - Historial de versiones en GitHub: <https://github.com/arem4n/motion-studio> (público). El instalador `motion-studio.skill` se descarga del release: <https://github.com/arem4n/motion-studio/releases>. `dist/` no se versiona; se regenera con `python3 build.py`.

@@ -1,0 +1,60 @@
+[English](README.en.md) | [Español](README.md)
+
+# motion-studio
+
+<video src="docs/demo/vitrina-web.mp4" autoplay muted loop playsinline width="280"></video>
+
+*Showcase piece made with the skill itself (`kinetic` template, 9:16): `docs/demo/vitrina/timeline.js`. Validated with no FAIL or WARN (`docs/demo/hoja.png`).*
+
+Two Claude skills that generate motion graphics as video, deterministically (every frame is a pure function of time: GSAP + Chromium + ffmpeg).
+
+| Skill | What it is for |
+|---|---|
+| `skills/motion-studio` | General motion graphics: kinetic typography, data, explainers, 3D objects (Three.js), lower thirds, with sound (CC0 samples + synthesis) and automatic validation. |
+| `skills/logocodex-motion` | Logo animation guided by LogocodeX semiotics (archetypes, typomorphy as a hidden guide). |
+
+> The skill itself (`SKILL.md` and `references/`) is written in Spanish on purpose; its trigger description is bilingual, so it activates from English requests too. Only this repo surface is translated.
+
+**Single source:** `skills/` is the only editable copy. The skill installed in Claude Code (`~/.claude/skills/motion-studio`) is a symlink to `skills/motion-studio`, so there is nothing to sync. `dist/` holds the packaged `.skill` files; regenerate them with `python3 build.py` after any change (the claude.ai copy is only updated by uploading `dist/motion-studio.skill` again).
+
+`examples/hermes-sistema-agentes` is the `timeline.js` and `SPEC.md` of the 3D agent-system video (corrected 2026-10-28).
+
+## Quick start (motion-studio)
+```bash
+python3 skills/motion-studio/scripts/setup.py            # once: private venv + Chromium
+PY=$(python3 skills/motion-studio/scripts/setup.py --print)   # use $PY instead of python3 below
+$PY -I skills/motion-studio/scripts/new_project.py --project ./proj --format three --size 1080x1920 --personality premium --fonts bebas-neue:400,inter:500,700
+$PY -I skills/motion-studio/scripts/validate.py --scene proj/scene.html --size 1080x1920 --sheet sheet.png
+$PY -I skills/motion-studio/scripts/render.py --scene proj/scene.html --out video.mp4 --size 1080x1920
+```
+`render.py` picks how many browsers to run from the free RAM (≈0.9 GB per browser at 1080p, ≈2 GB at 4K, keeping 1.5 GB free).
+Requirements: Python 3, Node/npm, ffmpeg. The rest (numpy, scipy, Pillow, playwright + Chromium) is installed by `setup.py`.
+
+Validation (`validate.py`: 15 checks always run on a 2D scene; the rest are conditional — 3D, `MG.inFrame` marks, voice; the full catalogue is in the script's docstring): determinism lint, random access, hook, still ending, static stretch, safe area, size, contrast, overlapping texts, label cuts, text gaps, sound cues, continuity, fast movement and reading time; plus `entity_qa.py` (every element, frame by frame).
+
+What each check measures, its threshold and what it does NOT guarantee: `skills/motion-studio/references/checks.md`.
+
+After changing the kit, a template or the validator: `$PY -I skills/motion-studio/scripts/smoke_test.py` (`--matrix` for personalities and formats), then `python3 build.py`. If the kit, a template or the validator changes, re-render the showcase (`docs/demo/`) and re-run `validate.py` on it: the demo must never show anything the validator would flag as FAIL. If `assets/sfx/` or `make_sfx.py` changes: `$PY -I skills/motion-studio/scripts/audit_sfx.py`.
+
+`docs/` keeps measurements and material that is **not** packaged into the `.skill` (data from this machine and from specific pieces).
+
+`PIEZAS.md` is the evidence: what was published, with which project, and what the validator said about each piece. `docs/validacion-piezas-2026-11-30.md` is the first `validate.py` run against published material (0 FAIL on the 5 pieces of the series; 2 geometry FAILs in two blocks of cine-espejo).
+
+## What runs where (photos and audio)
+
+| Environment | Photos and audio |
+|---|---|
+| Claude Code, Gemini CLI / Antigravity (`install.py --target antigravity`), Codex CLI (`install.py --target codex`) | Everything: `measure_palette.py` on the photo, `MG.image`, real audio in the MP4 |
+| claude.ai with skills | Upload `dist/motion-studio.skill` |
+| Plain chat (ChatGPT, Gemini web, claude.ai without code): `dist/motion-studio-chat.md` + `dist/motion-studio-visor.html` | Photos: yes, as a data URI (≤ 800 px, < ~120 KB). Audio: designed with `MG.cue`; the viewer previews it with approximate synthetic timbres. **MP4: no**, it is rendered on a machine with Python. Voice-over, captions and music files: only with code execution (`references/agentes.md`) |
+
+## Status and limits
+- Sound: the measurable part is audited (`skills/motion-studio/scripts/audit_sfx.py`, report in `docs/audio-audit/`; 2026-12-26: 0 FAIL, after fixing clicks in `thud` and `tick` and the peak offset in `whoosh` and `sub`). **No person has listened to it yet**: the human review is in `docs/audio-audit/review.md`.
+- Automatic activation: the `description` was rewritten with colloquial and English triggers, and the 30-prompt battery is in `docs/eval-activacion.md`, **not run yet**: the target (≥ 90 % on positives, 0 on distractors) is unmeasured.
+- There is no formal comparative evaluation (motion-studio vs. hand-written Remotion, with a blind rubric); the design is pending.
+- It does not export to HyperFrames (see `skills/motion-studio/references/engine.md`).
+- Remotion is optional (clips, voice with captions, several scenes): `references/router.md`, `remotion.md`, `subtitulos.md`. Its license depends on company size.
+- Version history on GitHub: <https://github.com/arem4n/motion-studio> (public). The `motion-studio.skill` installer is downloaded from the release: <https://github.com/arem4n/motion-studio/releases>. `dist/` is not versioned; regenerate it with `python3 build.py`.
+- MIT license for the kit code (see `LICENSE`). Pieces produced with it are not covered by that license: each has its own regime, and third-party logos belong to their owners.
+
+See `NOTICE.md` for credits and third-party licenses.
