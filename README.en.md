@@ -19,6 +19,15 @@ Two Claude skills that generate motion graphics as video, deterministically (eve
 
 `examples/hermes-sistema-agentes` is the `timeline.js` and `SPEC.md` of the 3D agent-system video (corrected 2026-10-28).
 
+## Works in CLI and in chatbots
+
+| Mode | Where | What you get | Test status |
+|---|---|---|---|
+| **CLI (full flow)** | Claude Code, Gemini CLI / Antigravity, Codex CLI | MP4 with sound, automatic validation and contact sheet | Tested in Claude Code, Codex and Antigravity (`docs/portabilidad.md`) |
+| **Chatbot** | ChatGPT, Gemini web, claude.ai (no code execution) | The piece's `timeline.js`, which you watch and hear (synthetic preview) in the viewer; images come in through “Imágenes…”. **The MP4 is rendered afterwards** with `render.py` on a machine with Python | Tested with a simulated no-tools chat and with the CLIs run without tools; **not tested** in the real web interfaces |
+
+How to start in each mode: *CLI* → “Quick start” below; *chatbot* → the next section.
+
 ## Quick start (motion-studio)
 ```bash
 python3 skills/motion-studio/scripts/setup.py            # once: private venv + Chromium
