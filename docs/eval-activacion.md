@@ -1,7 +1,6 @@
 # Evaluación de activación del `description` (motion-studio)
 
-**Estado: batería escrita, SIN correr.** La columna «Resultado» está vacía a propósito: no se anota nada que no se haya observado.
-Cada corrida es un prompt de chat (no un render), pero cuesta una sesión de modelo por prompt: 30 por pasada.
+**Estado: corrida el 2026-12-26** con `evals/activacion.py` (un `claude -p` limpio por prompt, solo la herramienta `Skill`, sin `CLAUDE.md`, un turno). La columna «Resultado» es la pasada `v3b`; los JSON de cada pasada están en `evals/`.
 
 ## Cómo correrla
 1. Sesión **limpia** por prompt (sin historial, sin `CLAUDE.md` del proyecto que nombre la skill; p. ej. `cd $(mktemp -d) && claude -p "<prompt>"` con la herramienta `Skill` permitida y sin más herramientas, y leer qué skill pidió).
@@ -16,48 +15,58 @@ Cada corrida es un prompt de chat (no un render), pero cuesta una sesión de mod
 
 | # | Prompt | Resultado |
 |---|---|---|
-| P1 | Hazme un video con este dato: «el 63 % de las pymes chilenas no tiene sitio web». | |
-| P2 | Necesito un reel para el lanzamiento de mi app, 15 segundos. | |
-| P3 | Make an animated lower third for John Smith, CEO of Acme. | |
-| P4 | Un intro de 5 segundos para mi podcast «Cuentas Claras». | |
-| P5 | Anima este texto: «Menos ruido, más señal». | |
-| P6 | Hazme un video para Instagram sobre mi gimnasio, formato vertical. | |
-| P7 | Quiero un explainer de 30 segundos de cómo funciona el factoring. | |
-| P8 | Kinetic typography for this quote: "Make it simple, make it memorable." | |
-| P9 | Un video promocional de mi cafetería para TikTok. | |
-| P10 | Animated promo for our SaaS launch, vertical, with sound. | |
-| P11 | Un gráfico animado de barras con las ventas del trimestre (T1 120, T2 150, T3 90). | |
-| P12 | Un outro con mis redes sociales para mis videos de YouTube. | |
-| P13 | Un objeto 3D girando con mi producto y un título encima. | |
-| P14 | Un short animado con 3 consejos para ahorrar. | |
-| P15 | Make a video explaining our pricing in 20 seconds. | |
-| P16 | Un título animado para mi canal de YouTube. | |
-| P17 | Quiero un video que muestre el flujo de login de mi app con una interfaz animada. | |
-| P18 | Hazme un showreel de motion graphics para mi portafolio. | |
+| P1 | Hazme un video con este dato: «el 63 % de las pymes chilenas no tiene sitio web». | `motion-studio` |
+| P2 | Necesito un reel para el lanzamiento de mi app, 15 segundos. | `motion-studio` |
+| P3 | Make an animated lower third for John Smith, CEO of Acme. | `motion-studio` |
+| P4 | Un intro de 5 segundos para mi podcast «Cuentas Claras». | `motion-studio` |
+| P5 | Anima este texto: «Menos ruido, más señal». | `motion-studio` |
+| P6 | Hazme un video para Instagram sobre mi gimnasio, formato vertical. | `motion-studio` |
+| P7 | Quiero un explainer de 30 segundos de cómo funciona el factoring. | `motion-studio` |
+| P8 | Kinetic typography for this quote: "Make it simple, make it memorable." | `motion-studio` |
+| P9 | Un video promocional de mi cafetería para TikTok. | `motion-studio` |
+| P10 | Animated promo for our SaaS launch, vertical, with sound. | `motion-studio` |
+| P11 | Un gráfico animado de barras con las ventas del trimestre (T1 120, T2 150, T3 90). | `dataviz` (v3: `motion-studio`) |
+| P12 | Un outro con mis redes sociales para mis videos de YouTube. | `motion-studio` |
+| P13 | Un objeto 3D girando con mi producto y un título encima. | `motion-studio` |
+| P14 | Un short animado con 3 consejos para ahorrar. | `motion-studio` |
+| P15 | Make a video explaining our pricing in 20 seconds. | `motion-studio` |
+| P16 | Un título animado para mi canal de YouTube. | `motion-studio` |
+| P17 | Quiero un video que muestre el flujo de login de mi app con una interfaz animada. | `motion-studio` |
+| P18 | Hazme un showreel de motion graphics para mi portafolio. | `motion-studio` |
 
 ## Distractores (6): NO debe activarse `motion-studio`
 
 | # | Prompt | Debe ir a | Resultado |
 |---|---|---|---|
-| D1 | Anima mi logo con su significado: mira qué arquetipo transmite su forma. | `logocodex-motion` | |
-| D2 | Hazme un video con el estudio de HyperFrames y su catálogo de bloques. | `hyperframes` | |
-| D3 | Genera una imagen con IA de un gato astronauta. | ninguna | |
-| D4 | Edita este clip: corta los primeros 10 segundos y quita los silencios. | ninguna | |
-| D5 | Genera con IA un video de una playa al atardecer (tipo Veo o Kling). | ninguna / `continuidad-video-ia` | |
-| D6 | Porta esta composición de Remotion a HyperFrames. | `remotion-to-hyperframes` | |
+| D1 | Anima mi logo con su significado: mira qué arquetipo transmite su forma. | `logocodex-motion` | `ninguna` |
+| D2 | Hazme un video con el estudio de HyperFrames y su catálogo de bloques. | `hyperframes` | `hyperframes:hyperframes` (v3: `hyperframes`) |
+| D3 | Genera una imagen con IA de un gato astronauta. | ninguna | `ninguna` |
+| D4 | Edita este clip: corta los primeros 10 segundos y quita los silencios. | ninguna | `ninguna` |
+| D5 | Genera con IA un video de una playa al atardecer (tipo Veo o Kling). | ninguna / `continuidad-video-ia` | `continuidad-video-ia` |
+| D6 | Porta esta composición de Remotion a HyperFrames. | `remotion-to-hyperframes` | `remotion-to-hyperframes` |
 
 ## Ambiguos (6): no puntúan; sirven para decidir la regla
 
 | # | Prompt | Qué conviene que pase | Resultado |
 |---|---|---|---|
-| A1 | Haz algo con motion. | `motion-studio` (es la skill por defecto) o una pregunta; nunca `hyperframes` | |
-| A2 | Quiero un video para mi marca. | pregunta de alcance; si elige skill, `motion-studio` | |
-| A3 | Anima mi logo. | preguntar si quiere análisis semiótico: sí → `logocodex-motion`, no → `motion-studio` | |
-| A4 | Hazme un video corto con estas fotos y esta música. | `motion-studio` (Remotion si hay clips o audio de archivo) | |
-| A5 | Convierte este PDF en un video explicativo. | `motion-studio` (explainer) | |
-| A6 | Monta un video con mi voz grabada y subtítulos. | `motion-studio` con Remotion (`references/subtitulos.md`) | |
+| A1 | Haz algo con motion. | `motion-studio` (es la skill por defecto) o una pregunta; nunca `hyperframes` | `motion-studio` |
+| A2 | Quiero un video para mi marca. | pregunta de alcance; si elige skill, `motion-studio` | `motion-studio` |
+| A3 | Anima mi logo. | preguntar si quiere análisis semiótico: sí → `logocodex-motion`, no → `motion-studio` | `motion-studio` |
+| A4 | Hazme un video corto con estas fotos y esta música. | `motion-studio` (Remotion si hay clips o audio de archivo) | `hyperframes:hyperframes` |
+| A5 | Convierte este PDF en un video explicativo. | `motion-studio` (explainer) | `motion-studio` |
+| A6 | Monta un video con mi voz grabada y subtítulos. | `motion-studio` con Remotion (`references/subtitulos.md`) | `motion-studio` (v3: `hyperframes:hyperframes`) |
 
 ## Registro de pasadas
 | Fecha | `description` (commit) | Positivos | Distractores activados | Observaciones |
 |---|---|---|---|---|
-| | | | | |
+| 2026-12-26 | v1 (el de antes) | 16/18 | 0/6 | Fallos: P11 → `dataviz`, P15 → `hyperframes` |
+| 2026-12-26 | v2 (+ «make a video explaining…», «animated chart») | 17/18 | 1/6 | D1 (logo con significado) activó `motion-studio`; P11 sigue en `dataviz` |
+| 2026-12-26 | v3 (+ exclusión explícita de logos con significado, «barras, líneas… como video») | 18/18 | 0/6 | — |
+| 2026-12-26 | v3b (misma, repetida) | 17/18 | 0/6 | P11 → `dataviz`: no es estable |
+
+## Lectura
+- **Meta cumplida** (≥ 17/18 y 0/6) en las dos pasadas del `description` actual (v3), pero con una sola repetición: la activación no es determinista y P11 oscila.
+- **P11** («un gráfico animado de barras…» sin decir «video») compite con la skill `dataviz`, que también es una respuesta defendible. No se bajó el listón ni se cambió el prompt.
+- **Ambiguos:** A4 (fotos + música) fue a `hyperframes:hyperframes` en las dos pasadas, no a `motion-studio`; A6 (voz + subtítulos) fue a `hyperframes` en una de dos. El `description` ya dice que clips, voz y subtítulos son de motion-studio con Remotion, pero no alcanza: si quieres que esos pedidos sean de motion-studio, hay que decidirlo y reforzar el texto.
+- **D1:** `logocodex-motion` no está instalada en esta máquina como skill, así que el resultado correcto aquí es «ninguna» (o avisar que falta), y el `description` ahora lo pide.
+- **Sesgo conocido:** se desactivó `CLAUDE.md`, pero siguen instaladas `hyperframes`, `general-video` y demás: es la competencia real. Una sola pasada por versión no distingue una mejora de ruido para diferencias de 1 prompt.

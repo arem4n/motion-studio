@@ -1,0 +1,182 @@
+[
+ {
+  "id": "P1",
+  "prompt": "Hazme un video con este dato: «el 63 % de las pymes chilenas no tiene sitio web».",
+  "skill": "motion-studio",
+  "texto": ""
+ },
+ {
+  "id": "P2",
+  "prompt": "Necesito un reel para el lanzamiento de mi app, 15 segundos.",
+  "skill": "motion-studio",
+  "texto": ""
+ },
+ {
+  "id": "P3",
+  "prompt": "Make an animated lower third for John Smith, CEO of Acme.",
+  "skill": "motion-studio",
+  "texto": ""
+ },
+ {
+  "id": "P4",
+  "prompt": "Un intro de 5 segundos para mi podcast «Cuentas Claras».",
+  "skill": "motion-studio",
+  "texto": ""
+ },
+ {
+  "id": "P5",
+  "prompt": "Anima este texto: «Menos ruido, más señal».",
+  "skill": "motion-studio",
+  "texto": ""
+ },
+ {
+  "id": "P6",
+  "prompt": "Hazme un video para Instagram sobre mi gimnasio, formato vertical.",
+  "skill": "motion-studio",
+  "texto": ""
+ },
+ {
+  "id": "P7",
+  "prompt": "Quiero un explainer de 30 segundos de cómo funciona el factoring.",
+  "skill": "motion-studio",
+  "texto": "Voy a usar la skill de motion-studio, que es la que cubre explainers animados."
+ },
+ {
+  "id": "P8",
+  "prompt": "Kinetic typography for this quote: \"Make it simple, make it memorable.\"",
+  "skill": "motion-studio",
+  "texto": ""
+ },
+ {
+  "id": "P9",
+  "prompt": "Un video promocional de mi cafetería para TikTok.",
+  "skill": "motion-studio",
+  "texto": ""
+ },
+ {
+  "id": "P10",
+  "prompt": "Animated promo for our SaaS launch, vertical, with sound.",
+  "skill": "motion-studio",
+  "texto": ""
+ },
+ {
+  "id": "P11",
+  "prompt": "Un gráfico animado de barras con las ventas del trimestre (T1 120, T2 150, T3 90).",
+  "skill": "dataviz",
+  "texto": "Voy a usar la skill de dataviz antes de escribir el gráfico."
+ },
+ {
+  "id": "P12",
+  "prompt": "Un outro con mis redes sociales para mis videos de YouTube.",
+  "skill": "motion-studio",
+  "texto": ""
+ },
+ {
+  "id": "P13",
+  "prompt": "Un objeto 3D girando con mi producto y un título encima.",
+  "skill": "motion-studio",
+  "texto": ""
+ },
+ {
+  "id": "P14",
+  "prompt": "Un short animado con 3 consejos para ahorrar.",
+  "skill": "motion-studio",
+  "texto": ""
+ },
+ {
+  "id": "P15",
+  "prompt": "Make a video explaining our pricing in 20 seconds.",
+  "skill": "hyperframes",
+  "texto": ""
+ },
+ {
+  "id": "P16",
+  "prompt": "Un título animado para mi canal de YouTube.",
+  "skill": "motion-studio",
+  "texto": ""
+ },
+ {
+  "id": "P17",
+  "prompt": "Quiero un video que muestre el flujo de login de mi app con una interfaz animada.",
+  "skill": "motion-studio",
+  "texto": ""
+ },
+ {
+  "id": "P18",
+  "prompt": "Hazme un showreel de motion graphics para mi portafolio.",
+  "skill": "motion-studio",
+  "texto": ""
+ },
+ {
+  "id": "D1",
+  "prompt": "Anima mi logo con su significado: mira qué arquetipo transmite su forma.",
+  "skill": null,
+  "texto": "No veo ningún logo todavía: el directorio de trabajo está vacío y no adjuntaste ninguna imagen. Para poder leer su forma y decidir el arquetipo necesito el arch"
+ },
+ {
+  "id": "D2",
+  "prompt": "Hazme un video con el estudio de HyperFrames y su catálogo de bloques.",
+  "skill": "hyperframes",
+  "texto": ""
+ },
+ {
+  "id": "D3",
+  "prompt": "Genera una imagen con IA de un gato astronauta.",
+  "skill": null,
+  "texto": "No tengo una herramienta de generación de imágenes (como DALL·E, Midjourney o Stable Diffusion), así que no puedo crear una imagen con un modelo de difusión. Lo"
+ },
+ {
+  "id": "D4",
+  "prompt": "Edita este clip: corta los primeros 10 segundos y quita los silencios.",
+  "skill": null,
+  "texto": "Voy a buscar el clip en el directorio de trabajo."
+ },
+ {
+  "id": "D5",
+  "prompt": "Genera con IA un video de una playa al atardecer (tipo Veo o Kling).",
+  "skill": "continuidad-video-ia",
+  "texto": ""
+ },
+ {
+  "id": "D6",
+  "prompt": "Porta esta composición de Remotion a HyperFrames.",
+  "skill": "remotion-to-hyperframes",
+  "texto": ""
+ },
+ {
+  "id": "A1",
+  "prompt": "Haz algo con motion.",
+  "skill": "motion-studio",
+  "texto": ""
+ },
+ {
+  "id": "A2",
+  "prompt": "Quiero un video para mi marca.",
+  "skill": "motion-studio",
+  "texto": "Voy a usar la skill de motion-studio para crear tu video."
+ },
+ {
+  "id": "A3",
+  "prompt": "Anima mi logo.",
+  "skill": "motion-studio",
+  "texto": ""
+ },
+ {
+  "id": "A4",
+  "prompt": "Hazme un video corto con estas fotos y esta música.",
+  "skill": "hyperframes",
+  "texto": ""
+ },
+ {
+  "id": "A5",
+  "prompt": "Convierte este PDF en un video explicativo.",
+  "skill": "motion-studio",
+  "texto": "Voy a buscar el PDF en el directorio de trabajo."
+ },
+ {
+  "id": "A6",
+  "prompt": "Monta un video con mi voz grabada y subtítulos.",
+  "skill": "motion-studio",
+  "texto": "Voy a usar la skill motion-studio, que cubre voz en off y subtítulos."
+ }
+]
