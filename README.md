@@ -48,7 +48,7 @@ Tras cambiar el kit, una plantilla o el validador: `$PY -I skills/motion-studio/
 
 ## Estado y límites
 - Sonido: la parte medible está auditada (`skills/motion-studio/scripts/audit_sfx.py`, informe en `docs/audio-audit/`; 2026-12-26: 0 FAIL, tras corregir clics en `thud` y `tick` y el desfase del pico en `whoosh` y `sub`). **Ninguna persona lo ha escuchado todavía**: la revisión humana está en `docs/audio-audit/review.md`.
-- Activación automática: el `description` se reescribió con gatillos coloquiales y en inglés, y la batería de 30 prompts (`docs/eval-activacion.md`, `evals/activacion.py`) dio 18/18 y 17/18 en positivos y 0/6 en distractores en dos pasadas (2026-12-26); con una sola repetición y un caso inestable (gráfico animado → `dataviz`). Los pedidos de fotos + música y de voz + subtítulos a veces van a `hyperframes`.
+- Activación automática: el `description` se reescribió con gatillos coloquiales y en inglés, y la batería de 30 prompts (`docs/eval-activacion.md`, `evals/activacion.py`) dio 18/18 en dos pasadas del `description` actual y 0/6 en distractores (2026-12-26); los pedidos de fotos + música y de voz + subtítulos también van a motion-studio. Solo dos pasadas: la activación no es determinista.
 - No hay evaluación comparativa formal (motion-studio contra Remotion a mano, con rúbrica ciega); el diseño está pendiente.
 - No exporta a HyperFrames (ver `skills/motion-studio/references/engine.md`).
 - Remotion es opcional (clips, voz con subtítulos, varias escenas): `references/router.md`, `remotion.md`, `subtitulos.md`. Su licencia depende del tamaño de la empresa.

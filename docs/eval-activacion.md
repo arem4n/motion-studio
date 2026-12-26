@@ -63,10 +63,12 @@
 | 2026-12-26 | v2 (+ «make a video explaining…», «animated chart») | 17/18 | 1/6 | D1 (logo con significado) activó `motion-studio`; P11 sigue en `dataviz` |
 | 2026-12-26 | v3 (+ exclusión explícita de logos con significado, «barras, líneas… como video») | 18/18 | 0/6 | — |
 | 2026-12-26 | v3b (misma, repetida) | 17/18 | 0/6 | P11 → `dataviz`: no es estable |
+| 2026-12-26 | v4 (+ «fotos y música», «voz grabada y subtítulos» como pedidos de motion-studio con Remotion), 2 pasadas | 18/18 y 18/18 | 0/6 en ambas | A4 y A6 → `motion-studio` en las 2 pasadas (antes `hyperframes`). P11 → `motion-studio` en las 2. D5 una vez a `vercel:ai-gateway` (no es motion-studio) |
 
 ## Lectura
 - **Meta cumplida** (≥ 17/18 y 0/6) en las dos pasadas del `description` actual (v3), pero con una sola repetición: la activación no es determinista y P11 oscila.
 - **P11** («un gráfico animado de barras…» sin decir «video») compite con la skill `dataviz`, que también es una respuesta defendible. No se bajó el listón ni se cambió el prompt.
-- **Ambiguos:** A4 (fotos + música) fue a `hyperframes:hyperframes` en las dos pasadas, no a `motion-studio`; A6 (voz + subtítulos) fue a `hyperframes` en una de dos. El `description` ya dice que clips, voz y subtítulos son de motion-studio con Remotion, pero no alcanza: si quieres que esos pedidos sean de motion-studio, hay que decidirlo y reforzar el texto.
+- **Ambiguos:** con v3, A4 (fotos + música) y A6 (voz + subtítulos) iban a `hyperframes`. Se pidió que fueran de `motion-studio` y v4 lo logra (4/4 corridas, 2 pasadas), nombrando esos dos pedidos en el `description`.
+- **Nombre de la skill:** en v4 el registro a veces trae `motion-studio:motion-studio` (la misma skill vista como plugin); cuenta como `motion-studio`.
 - **D1:** `logocodex-motion` no está instalada en esta máquina como skill, así que el resultado correcto aquí es «ninguna» (o avisar que falta), y el `description` ahora lo pide.
 - **Sesgo conocido:** se desactivó `CLAUDE.md`, pero siguen instaladas `hyperframes`, `general-video` y demás: es la competencia real. Una sola pasada por versión no distingue una mejora de ruido para diferencias de 1 prompt.
